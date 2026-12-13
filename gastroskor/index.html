@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gastroenteroloji, hepatoloji, pankreas, endoskopi ve cerrahi risk skorları için kapsamlı Türkçe hesaplayıcı. PDF rapor çıktısı.">
+<meta name="theme-color" content="#2e6f68">
+<title>GastroSkor — Gastroenteroloji Skor Hesaplayıcı</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232e6f68'/%3E%3Cpath d='M9 22c0-7 4-12 10-12 3 0 5 2 5 5s-3 5-6 5-4 2-4 4' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f3ef; --surface:#f8f8f5; --card:#ffffff; --line:#e1e3dd; --line2:#eceee9;
+  --text:#25302e; --muted:#67716f; --faint:#8b9492;
+  --accent:#2e6f68; --accent-2:#3d8a80; --accent-soft:#e2eeeb; --accent-ink:#ffffff;
+  --low:#2f7350; --low-bg:#e5f0e8; --mid:#93641a; --mid-bg:#f5ecd9; --high:#a3443b; --high-bg:#f5e2de;
+  --info:#3a5f8c; --info-bg:#e4ebf4;
+  --shadow:0 1px 2px rgba(25,40,38,.05),0 6px 20px rgba(25,40,38,.05);
+  --radius:14px; --radius-sm:9px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#14181a; --surface:#191e20; --card:#1e2427; --line:#2d3539; --line2:#262d30;
+  --text:#d7dddb; --muted:#97a3a0; --faint:#76817e;
+  --accent:#76b5aa; --accent-2:#8cc4ba; --accent-soft:#213430; --accent-ink:#0f1a18;
+  --low:#8fc7a3; --low-bg:#1d3127; --mid:#dbb46e; --mid-bg:#352d1d; --high:#e59a8f; --high-bg:#3a2421;
+  --info:#93b4dc; --info-bg:#1d2a3a;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* Header */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex-shrink:0}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink)}
+.brand b{font-size:17px;letter-spacing:-.01em}
+.brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:-2px}
+.search{flex:1;max-width:460px;margin-left:auto;position:relative}
+.search input{width:100%;padding:9px 12px 9px 36px;border-radius:10px;border:1px solid var(--line);background:var(--card);outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.tbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.tbtn:hover{border-color:var(--accent)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-grid;place-items:center;font-weight:600}
+.badge.zero{background:var(--line);color:var(--muted)}
+
+/* Tabs */
+.tabs{max-width:1320px;margin:0 auto;padding:0 18px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;padding:11px 14px 10px;border:none;background:none;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;font-weight:500}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .cnt{font-size:11.5px;color:var(--faint);font-weight:400}
+
+/* Layout */
+.wrap{max-width:1320px;margin:0 auto;padding:18px;display:grid;grid-template-columns:270px 1fr;gap:18px;align-items:start}
+.side{position:sticky;top:112px;max-height:calc(100vh - 130px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+.side h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin:10px 10px 6px;font-weight:600}
+.item{display:block;width:100%;text-align:left;border:none;background:none;padding:8px 10px;border-radius:9px;color:var(--text);line-height:1.3}
+.item small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.item:hover{background:var(--line2)}
+.item.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.item.on small{color:var(--accent);opacity:.8;font-weight:400}
+.mselect{display:none}
+
+.main{min-width:0}
+.head{margin-bottom:14px}
+.head .cat{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:600}
+.head h1{font-size:24px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.015em}
+.head p{margin:0;color:var(--muted);max-width:760px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.form{padding:6px 18px 18px}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:600;margin:18px 0 4px;padding-top:12px;border-top:1px dashed var(--line)}
+.sec:first-child{border-top:none;padding-top:6px;margin-top:12px}
+.fnote{font-size:13px;color:var(--muted);background:var(--surface);border-radius:9px;padding:8px 11px;margin:10px 0}
+.field{padding:11px 0;border-bottom:1px solid var(--line2)}
+.field:last-child{border-bottom:none}
+.flabel{display:flex;justify-content:space-between;gap:10px;font-weight:550;margin-bottom:7px;font-size:14.5px}
+.flabel .opt{font-weight:400;color:var(--faint);font-size:12.5px}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:1px}
+.numrow{display:flex;gap:8px;align-items:stretch;max-width:360px}
+.numrow input{flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);outline:none;font-variant-numeric:tabular-nums;font-size:16px}
+.numrow input:focus{border-color:var(--accent);background:var(--card)}
+.numrow input.bad{border-color:var(--high)}
+.unit{display:flex;align-items:center;padding:0 10px;border-radius:9px;background:var(--line2);color:var(--muted);font-size:13px;white-space:nowrap}
+select.unit{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 8px;font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.o{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 11px;text-align:left;line-height:1.3;font-size:14px;color:var(--text);transition:background .12s,border-color .12s}
+.o:hover{border-color:var(--accent-2)}
+.o.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.o small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.opts.long .o{flex:1 1 100%}
+.chk{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:2px 0;font-weight:450}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.box{flex-shrink:0;width:20px;height:20px;border-radius:6px;border:1.6px solid var(--faint);margin-top:1px;display:grid;place-items:center;transition:all .12s}
+.chk input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.chk input:checked+.box::after{content:"";width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+.chk .pts{margin-left:auto;font-size:12px;color:var(--faint);font-style:normal;white-space:nowrap;padding-left:8px}
+.field.chkf{padding:8px 0}
+.gtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.gtab th,.gtab td{padding:6px 4px;border-bottom:1px solid var(--line2);text-align:center}
+.gtab th:first-child,.gtab td:first-child{text-align:left}
+.gtab select{width:100%;padding:6px 4px;border-radius:7px;border:1px solid var(--line);background:var(--surface)}
+.gwrap{overflow-x:auto}
+
+/* Result */
+.res{position:sticky;top:112px;overflow:hidden}
+.res-in{padding:18px}
+.res .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600}
+.score-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.score{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.sunit{color:var(--muted);font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600}
+.lv-low .pill,.pill.lv-low{background:var(--low-bg);color:var(--low)}
+.lv-mid .pill,.pill.lv-mid{background:var(--mid-bg);color:var(--mid)}
+.lv-high .pill,.pill.lv-high{background:var(--high-bg);color:var(--high)}
+.lv-info .pill,.pill.lv-info{background:var(--info-bg);color:var(--info)}
+.res-stripe{height:5px;background:var(--line)}
+.lv-low .res-stripe{background:var(--low)} .lv-mid .res-stripe{background:var(--mid)} .lv-high .res-stripe{background:var(--high)} .lv-info .res-stripe{background:var(--info)}
+.rtitle{font-size:18px;font-weight:620;margin:8px 0 4px;letter-spacing:-.01em}
+.bar{position:relative;height:9px;border-radius:6px;display:flex;overflow:hidden;margin:14px 0 4px;background:var(--line)}
+.bar span{height:100%}
+.bar .b-low{background:color-mix(in srgb,var(--low) 55%,var(--card))}
+.bar .b-mid{background:color-mix(in srgb,var(--mid) 55%,var(--card))}
+.bar .b-high{background:color-mix(in srgb,var(--high) 55%,var(--card))}
+.bar .b-info{background:color-mix(in srgb,var(--info) 45%,var(--card))}
+.barwrap{position:relative;margin-bottom:16px}
+.mark{position:absolute;top:9px;width:3px;height:19px;border-radius:2px;background:var(--text);transform:translateX(-50%)}
+.barlab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.tile{border-radius:11px;padding:9px 11px;background:var(--surface);border:1px solid var(--line2)}
+.tile .tl{font-size:12px;color:var(--muted);line-height:1.25}
+.tile .tv{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.tile .ts{font-size:12px;font-weight:600;margin-top:1px}
+.tile.lv-low .ts{color:var(--low)} .tile.lv-mid .ts{color:var(--mid)} .tile.lv-high .ts{color:var(--high)} .tile.lv-info .ts{color:var(--info)}
+.tile.lv-low{border-left:3px solid var(--low)} .tile.lv-mid{border-left:3px solid var(--mid)} .tile.lv-high{border-left:3px solid var(--high)} .tile.lv-info{border-left:3px solid var(--info)}
+.rlines{margin:10px 0 0;padding:0;list-style:none}
+.rlines li{padding:6px 0 6px 16px;position:relative;border-top:1px solid var(--line2);font-size:14px}
+.rlines li::before{content:"";position:absolute;left:2px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--faint)}
+.adv{margin-top:14px;background:var(--accent-soft);border-radius:11px;padding:11px 13px}
+.adv h4,.notebox h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+.adv ul{margin:0;padding-left:18px}
+.adv li{margin:3px 0;font-size:14px}
+.warn{margin-top:12px;background:var(--high-bg);color:var(--high);border-radius:11px;padding:9px 12px;font-size:13.5px;font-weight:500}
+.missing{color:var(--muted);font-size:14px;margin-top:8px}
+.missing b{color:var(--text);font-weight:600}
+.notebox{margin-top:14px}
+.notebox textarea{width:100%;min-height:190px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:10px;font-family:var(--mono);font-size:12.5px;line-height:1.5;resize:vertical}
+.ractions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:550;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.ref{font-size:12px;color:var(--faint);margin-top:14px;line-height:1.45;border-top:1px solid var(--line2);padding-top:10px}
+.ref a{color:var(--muted)}
+.disclaimer{max-width:1320px;margin:6px auto 30px;padding:0 18px;color:var(--faint);font-size:12.5px;text-align:center}
+
+/* Home */
+.home h1{font-size:26px;margin:4px 0 6px;letter-spacing:-.02em}
+.home p{color:var(--muted);margin:0 0 18px;max-width:720px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cbtn{text-align:left;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.cbtn:hover{border-color:var(--accent)}
+.cbtn b{display:block;font-size:14.5px}
+.cbtn small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.35}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,15,15,.38);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);z-index:60;background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 40px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:18px}
+.db{padding:16px 18px;overflow:auto;flex:1}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgrid label{font-size:12.5px;color:var(--muted);display:block}
+.pgrid input,.pgrid textarea{width:100%;margin-top:3px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);outline:none}
+.pgrid .full{grid-column:1/-1}
+.ritem{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:8px;display:flex;gap:10px;align-items:flex-start}
+.ritem .rt{flex:1;min-width:0}
+.ritem b{display:block;font-size:14px}
+.ritem small{color:var(--muted);font-size:12.5px}
+.empty{color:var(--faint);font-size:14px;padding:14px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;z-index:80;opacity:0;transition:all .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mbar{display:none}
+
+/* Print */
+#print-root{display:none}
+@media print{
+  @page{size:A4;margin:13mm 13mm 15mm}
+  html,body{background:#fff!important;color:#111!important}
+  body>*:not(#print-root){display:none!important}
+  #print-root{display:block;font-family:var(--font);font-size:10.5pt;color:#111;line-height:1.42}
+  .p-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2e6f68;padding-bottom:6px;margin-bottom:10px}
+  .p-head h1{font-size:15pt;margin:0;color:#2e6f68}
+  .p-head small{color:#555}
+  .p-pt{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:10pt;table-layout:fixed}
+  .p-pt td{padding:4px 6px;border:1px solid #ccd3d1}
+  .p-pt td.k{background:#f0f4f3;width:18%;color:#333;font-weight:600}
+  .p-item{border:1px solid #ccd3d1;border-radius:6px;padding:9px 11px;margin-bottom:10px}
+  .p-item h2,.p-sub{break-after:avoid;page-break-after:avoid}
+  .p-in tr,.p-item li,.p-res{break-inside:avoid;page-break-inside:avoid}
+  .p-item h2{font-size:12pt;margin:0 0 2px}
+  .p-item .p-meta{font-size:8.5pt;color:#666}
+  .p-res{margin:7px 0;padding:6px 9px;background:#f3f6f5;border-left:4px solid #2e6f68;font-size:11pt}
+  .p-res.lv-high{border-left-color:#a3443b}.p-res.lv-mid{border-left-color:#93641a}.p-res.lv-low{border-left-color:#2f7350}.p-res.lv-info{border-left-color:#3a5f8c}
+  .p-in{width:100%;border-collapse:collapse;font-size:9pt;margin:5px 0}
+  .p-in td{padding:2px 6px;border-bottom:1px solid #e3e7e6;vertical-align:top}
+  .p-in td.k{color:#555;width:55%}
+  .p-item ul{margin:4px 0 0;padding-left:16px}
+  .p-item li{margin:1px 0}
+  .p-sub{font-weight:700;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;color:#2e6f68;margin-top:6px}
+  .p-note{white-space:pre-wrap;font-family:var(--mono);font-size:8.5pt;border:1px dashed #bbb;padding:6px;margin-top:5px}
+  .p-ref{font-size:8pt;color:#777;margin-top:5px}
+  .p-foot{margin-top:14px;font-size:8.5pt;color:#666;border-top:1px solid #ccc;padding-top:6px}
+  .p-sign{margin-top:26px;display:flex;justify-content:flex-end}
+  .p-sign div{width:220px;border-top:1px solid #555;text-align:center;font-size:9pt;padding-top:3px}
+}
+
+/* Responsive */
+@media (max-width:1080px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .res{position:static}
+}
+@media (max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:12px}
+  #reportBtn{margin-left:auto}
+  .side{display:none}
+  .mselect{display:block;margin-bottom:12px}
+  .mselect select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+  .top-in{flex-wrap:wrap;padding:10px 12px;gap:8px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .brand small{display:none}
+  .tbtn .tx{display:none}
+  .tabs{padding:0 8px}
+  .tab{padding:10px 10px 9px;font-size:14px}
+  .tab .cnt{display:none}
+  .head h1{font-size:21px}
+  .form{padding:4px 14px 14px}
+  .res-in{padding:15px}
+  .pgrid{grid-template-columns:1fr}
+  .mbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:9px 12px;align-items:center;gap:10px}
+  .mbar .ms{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+  .mbar .mt{flex:1;min-width:0;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar.hide{display:none}
+  body.has-mbar{padding-bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" id="homeLink">
+      <span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 17c0-6 3-10 8-10 2.5 0 4 1.6 4 4s-2.3 4-5 4-3.5 1.6-3.5 3.5"/></svg></span>
+      <span><b>GastroSkor</b><small>Gastroenteroloji skor hesaplayıcı</small></span>
+    </a>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Skor ara: MELD, Forrest, Tokyo, Caprini…" autocomplete="off">
+    </div>
+    <button class="tbtn" id="reportBtn" title="Rapor"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="tx">Rapor</span><span class="badge zero" id="rcount">0</span></button>
+    <button class="tbtn" id="themeBtn" title="Tema"><svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<p class="disclaimer">Bu araç klinik karar desteği amaçlıdır; sonuçlar hasta değerlendirmesinin yerini tutmaz ve nihai karar hekime aittir. Girilen veriler yalnızca bu tarayıcı sekmesinde tutulur, hiçbir sunucuya gönderilmez.</p>
+
+<div class="mbar hide" id="mbar"><span class="ms" id="mbS"></span><span class="mt" id="mbT"></span><button class="btn sm" id="mbGo">Sonuç ↓</button></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Rapor">
+  <div class="dh"><h2>Hasta raporu</h2><button class="btn ghost" id="closeDrawer" aria-label="Kapat">✕</button></div>
+  <div class="db">
+    <div class="pgrid">
+      <label class="full">Hasta adı soyadı<input data-p="name" autocomplete="off"></label>
+      <label>Protokol / dosya no<input data-p="no" autocomplete="off"></label>
+      <label>Yaş / cinsiyet<input data-p="agesex" autocomplete="off"></label>
+      <label>Klinik / birim<input data-p="unit" autocomplete="off"></label>
+      <label>Değerlendiren hekim<input data-p="dr" autocomplete="off"></label>
+      <label class="full">Tanı / not<textarea data-p="note" rows="2"></textarea></label>
+    </div>
+    <div class="sec" style="margin-top:16px">Rapordaki skorlar</div>
+    <div id="rlist"></div>
+  </div>
+  <div class="df">
+    <button class="btn pri" id="printReport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>PDF olarak kaydet</button>
+    <button class="btn" id="clearReport">Raporu temizle</button>
+    <button class="btn ghost" id="clearAll" title="Tüm girişleri ve rapor verilerini sil">Tüm verileri sil</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<div id="print-root"></div>
+
+<script>
+/* ================= GastroSkor — skor tanımları (1/3) ================= */
+(function(){
+'use strict';
+const ic=p=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+window.GS_CATS=[
+ {id:'liver',name:'Karaciğer',title:'Karaciğer skorları',desc:'Siroz prognozu, fibrozis non-invaziv testleri, alkolik hepatit, ACLF, HCC evreleme ve otoimmün/kolestatik hastalık skorları.',icon:ic('<path d="M3 11c0-4 4-6 9-6 5 0 9 1.5 9 5 0 4-5 8-10 9-4 .7-8-2-8-8z"/><path d="M12 5c-1 3-1 7 1 11"/>')},
+ {id:'pancreas',name:'Pankreas',title:'Pankreas skorları',desc:'Akut pankreatit ciddiyet tahmini, organ yetmezliği, BT ciddiyet indeksleri ve pankreas kistik lezyonları.',icon:ic('<path d="M3 14c2-4 6-5 10-5 3 0 5-2 8-2-1 4-3 7-7 8-4 1-7 2-11-1z"/>')},
+ {id:'bowel',name:'Bağırsak',title:'Bağırsak skorları',desc:'İnflamatuvar barsak hastalığı aktivite indeksleri, akut apandisit, divertikülit, C. difficile ve fonksiyonel barsak hastalıkları.',icon:ic('<path d="M7 4h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8a3 3 0 0 1 0 6"/>')},
+ {id:'endo',name:'Endoskopik',title:'Endoskopik skorlar ve sınıflamalar',desc:'Kanama, özofajit, Barrett, varis, polip/erken kanser, İBH endoskopik aktivite, barsak hazırlığı ve ESD/EMR küratiflik değerlendirmesi.',icon:ic('<circle cx="17" cy="7" r="3.2"/><path d="M14.7 9.3 5 19M3 21l2-2"/><circle cx="17" cy="7" r=".8" fill="currentColor"/>')},
+ {id:'surgery',name:'Cerrahi Risk',title:'Ameliyat risk skorları',desc:'Preoperatif risk, kardiyak/pulmoner komplikasyon, VTE, mortalite tahmini, kırılganlık, beslenme ve postoperatif komplikasyon sınıflamaları.',icon:ic('<path d="M4 20 16 8l3 3L7 23"/><path d="m14 6 4-4 4 4-4 4"/>')},
+ {id:'consult',name:'Konsültasyon',title:'Acil konsültasyon karar destek',desc:'Acil servis konsültasyonları için skorları birleştiren, öneri ve hazır konsültasyon notu üreten akışlar.',icon:ic('<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-3"/><circle cx="19" cy="11" r="2"/>')},
+];
+
+/* ---------- ortak yardımcılar ---------- */
+const ln=Math.log, exp=Math.exp, sqrt=Math.sqrt, log10=Math.log10;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const fx=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d).replace('.',',');
+const pct=(p,d=1)=>fx(p*100,d)+'%';
+const logistic=x=>1/(1+exp(-x));
+const sum=a=>a.reduce((s,x)=>s+(+x||0),0);
+const yn=b=>b?'var':'yok';
+window.GS_H={ln,exp,sqrt,log10,clamp,fx,pct,logistic,sum,yn};
+
+const U={
+ bili:[['mg/dL',1],['µmol/L',1/17.1]],
+ alb:[['g/dL',1],['g/L',0.1]],
+ cr:[['mg/dL',1],['µmol/L',1/88.4]],
+ bun:[['BUN mg/dL',1],['Üre mg/dL',1/2.14],['Üre mmol/L',2.8]],
+ hb:[['g/dL',1],['g/L',0.1]],
+ glu:[['mg/dL',1],['mmol/L',18.016]],
+ ca:[['mg/dL',1],['mmol/L',4.008]],
+ crp:[['mg/L',1],['mg/dL',10]],
+ tg:[['mg/dL',1],['mmol/L',88.57]],
+};
+const F={
+ age:{k:'age',l:'Yaş',t:'num',u:'yıl',sh:1},
+ sex:{k:'sex',l:'Cinsiyet',t:'sel',sh:1,o:[['m','Erkek'],['f','Kadın']]},
+ bili:{k:'bili',l:'Total bilirübin',t:'num',u:U.bili,sh:1},
+ alb:{k:'alb',l:'Albümin',t:'num',u:U.alb,sh:1},
+ inr:{k:'inr',l:'INR',t:'num',sh:1},
+ cr:{k:'cr',l:'Kreatinin',t:'num',u:U.cr,sh:1},
+ na:{k:'na',l:'Sodyum',t:'num',u:'mmol/L',sh:1},
+ kal:{k:'kal',l:'Potasyum',t:'num',u:'mmol/L',sh:1},
+ ast:{k:'ast',l:'AST',t:'num',u:'U/L',sh:1},
+ alt:{k:'alt',l:'ALT',t:'num',u:'U/L',sh:1},
+ alp:{k:'alp',l:'ALP',t:'num',u:'U/L',sh:1},
+ plt:{k:'plt',l:'Trombosit',t:'num',u:'×10³/µL',sh:1},
+ wbc:{k:'wbc',l:'Lökosit',t:'num',u:'×10³/µL',sh:1},
+ hb:{k:'hb',l:'Hemoglobin',t:'num',u:U.hb,sh:1},
+ hct:{k:'hct',l:'Hematokrit',t:'num',u:'%',sh:1},
+ bun:{k:'bun',l:'BUN / Üre',t:'num',u:U.bun,sh:1,h:'Birim menüsünden üre (mg/dL) seçebilirsiniz; BUN = üre ÷ 2,14'},
+ glu:{k:'glu',l:'Glukoz',t:'num',u:U.glu,sh:1},
+ ca:{k:'ca',l:'Kalsiyum (düzeltilmiş)',t:'num',u:U.ca,sh:1},
+ crp:{k:'crp',l:'CRP',t:'num',u:U.crp,sh:1},
+ hr:{k:'hr',l:'Nabız',t:'num',u:'/dk',sh:1},
+ sbp:{k:'sbp',l:'Sistolik kan basıncı',t:'num',u:'mmHg',sh:1},
+ map:{k:'map',l:'Ortalama arter basıncı',t:'num',u:'mmHg',sh:1},
+ rr:{k:'rr',l:'Solunum sayısı',t:'num',u:'/dk',sh:1},
+ temp:{k:'temp',l:'Vücut ısısı',t:'num',u:'°C',sh:1},
+ gcs:{k:'gcs',l:'Glasgow Koma Skalası',t:'num',u:'3–15',sh:1},
+ bmi:{k:'bmi',l:'Vücut kitle indeksi',t:'num',u:'kg/m²',sh:1},
+ lsm:{k:'lsm',l:'Karaciğer sertliği (LSM, VCTE)',t:'num',u:'kPa',sh:1},
+ ssm:{k:'ssm',l:'Dalak sertliği (SSM, VCTE 100 Hz)',t:'num',u:'kPa',sh:1},
+ cap:{k:'cap',l:'CAP',t:'num',u:'dB/m',sh:1},
+ dm:{k:'dm',l:'Tip 2 diyabet',t:'chk',sh:1},
+ pf:{k:'pf',l:'PaO₂ / FiO₂ oranı',t:'num',u:'mmHg',sh:1,h:'Örn. PaO₂ 80 mmHg, oda havası (FiO₂ 0,21) → 381'},
+ asc:{k:'asc',l:'Asit',t:'sel',sh:1,o:[[1,'Yok'],[2,'Hafif / diüretikle kontrollü'],[3,'Orta–masif / refrakter']]},
+ he:{k:'he',l:'Hepatik ensefalopati',t:'sel',sh:1,o:[[1,'Yok'],[2,'Evre 1–2 / tedaviyle kontrollü'],[3,'Evre 3–4 / refrakter']]},
+ dial:{k:'dial',l:'Son 1 haftada ≥2 diyaliz veya 24 saat CVVHD',t:'chk',sh:1},
+};
+const f=(key,o)=>Object.assign({},F[key],o||{});
+const sec=l=>({t:'sec',l}), note=l=>({t:'note',l});
+window.GS_F={F,f,U,sec,note};
+
+/* ---------- ortak hesaplamalar (konsültasyonda tekrar kullanılır) ---------- */
+const X={};
+X.childPugh=v=>{const b=v.bili,bp=v.chol?(b<4?1:b<=10?2:3):(b<2?1:b<=3?2:3);const ap=v.alb>3.5?1:v.alb>=2.8?2:3;const ip=v.inr<1.7?1:v.inr<=2.3?2:3;const s=bp+ap+ip+v.asc+v.he;return {s,cls:s<=6?'A':s<=9?'B':'C',bp,ap,ip}};
+X.meld=v=>{const cr=v.dial?4:clamp(v.cr,1,4),b=Math.max(1,v.bili),i=Math.max(1,v.inr);const mi=0.957*ln(cr)+0.378*ln(b)+1.120*ln(i)+0.643;return Math.min(40,Math.round(mi*10))};
+X.meldNa=(v,m)=>{if(v.na==null)return null;const na=clamp(v.na,125,137);let r=m>11?m+1.32*(137-na)-0.033*m*(137-na):m;return Math.min(40,Math.round(r))};
+X.meld3=v=>{if(v.na==null)return null;const fem=v.sex==='f'?1.33:0;const b=Math.max(1,v.bili),i=Math.max(1,v.inr),cr=v.dial?3:clamp(v.cr,1,3),na=clamp(v.na,125,137);let s;
+  if(v.alb!=null){const a=clamp(v.alb,1.5,3.5);s=fem+4.56*ln(b)+0.82*(137-na)-0.24*(137-na)*ln(b)+9.09*ln(i)+11.14*ln(cr)+1.85*(3.5-a)-1.83*(3.5-a)*ln(cr)+6}
+  else s=fem+4.85*ln(b)+0.88*(137-na)-0.25*(137-na)*ln(b)+9.66*ln(i)+10.47*ln(cr)+6;
+  return Math.min(40,Math.round(s))};
+X.meld3surv=m=>Math.pow(0.946,exp(0.17698*m-3.56));
+X.bisap=v=>(v.bun>25?1:0)+(v.ment?1:0)+(v.sirs?1:0)+(v.age>60?1:0)+(v.pleural?1:0);
+X.marshall=v=>{const pf=v.pf,r=pf>400?0:pf>300?1:pf>200?2:pf>100?3:4;const c=v.cr,k=c<1.4?0:c<=1.8?1:c<=3.6?2:c<=4.9?3:4;const cv=v.cvm;return {r,k,cv,of:r>=2||k>=2||cv>=2}};
+window.GS_X=X;
+
+const C=[];
+window.GS_CALCS=C;
+const add=o=>C.push(o);
+
+/* =========================================================
+   KARACİĞER
+   ========================================================= */
+add({id:'child',cat:'liver',grp:'Siroz prognozu',name:'Child-Turcotte-Pugh',short:'Siroz rezervi A/B/C',tags:'child pugh ctp siroz',
+ desc:'Sirozda karaciğer fonksiyon rezervi ve prognoz sınıflaması.',
+ inputs:[f('bili'),f('alb'),f('inr'),f('asc'),f('he'),{k:'chol',l:'Kolestatik hastalık (PBK/PSK) — bilirübin eşiklerini 4 / 10 mg/dL kullan',t:'chk'}],
+ calc(v){const r=X.childPugh(v);const sv={A:['%100','%85','%10'],B:['%80','%60','%30'],C:['%45','%35','%76–82']}[r.cls];
+  return {score:r.s,unit:'puan',title:'Child-Pugh '+r.cls,level:r.cls==='A'?'low':r.cls==='B'?'mid':'high',pill:r.cls==='A'?'İyi kompanse':r.cls==='B'?'Belirgin fonksiyon kaybı':'Dekompanse',
+   bar:{min:5,max:15,val:r.s,bands:[[6.5,'low'],[9.5,'mid'],[15,'high']]},
+   lines:[`Puanlar — bilirübin ${r.bp}, albümin ${r.ap}, INR ${r.ip}, asit ${v.asc}, ensefalopati ${v.he}`,`Tarihsel sağkalım: 1 yıl ${sv[0]}, 2 yıl ${sv[1]}`,`Abdominal cerrahi perioperatif mortalite (tarihsel seriler): ${sv[2]}`]}},
+ ref:'Pugh RN ve ark. Br J Surg 1973;60:646–9. Mansour A ve ark. Surgery 1997;122:730–5.'});
+
+add({id:'meld',cat:'liver',grp:'Siroz prognozu',name:'MELD / MELD-Na / MELD 3.0',short:'90 günlük sağkalım',tags:'meld meldna meld3 transplant nakil',
+ desc:'Son dönem karaciğer hastalığında kısa dönem mortalite. MELD 3.0, albümin girilmezse albüminsiz formülle hesaplanır.',
+ inputs:[f('bili'),f('cr'),f('inr'),f('na',{opt:1,h:'MELD-Na ve MELD 3.0 için gerekli'}),f('alb',{opt:1,h:'MELD 3.0 (albüminli) için'}),f('sex',{opt:1,h:'MELD 3.0 için gerekli'}),f('dial')],
+ calc(v){const m=X.meld(v),mn=X.meldNa(v,m);const m3=v.sex?X.meld3(v):null;const lv=x=>x<10?'low':x<20?'mid':'high';
+  const tiles=[{label:'MELD (klasik)',value:m,level:lv(m)},{label:'MELD-Na (UNOS 2016)',value:mn==null?'—':mn,level:mn==null?'info':lv(mn)},{label:'MELD 3.0'+(v.alb==null?' (albüminsiz)':''),value:m3==null?'—':m3,level:m3==null?'info':lv(m3),sub:m3==null?'Na ve cinsiyet gerekli':''}];
+  const main=m3!=null?m3:mn!=null?mn:m;const lines=[];
+  if(m3!=null){lines.push(`MELD 3.0'a göre tahmini 90 günlük sağkalım: ${pct(X.meld3surv(m3))} (30 gün: ${pct(Math.pow(0.981,exp(0.17698*m3-3.56)))})`)}
+  lines.push('Sınırlar: bilirübin/INR/kreatinin <1 → 1; kreatinin üst sınır 4 (MELD 3.0: 3); Na 125–137; albümin 1,5–3,5.');
+  if(main>=15)lines.push('MELD ≥15: karaciğer nakli değerlendirmesi için sevk düşünülmelidir.');
+  return {score:main,unit:m3!=null?'MELD 3.0':mn!=null?'MELD-Na':'MELD',title:main<10?'Düşük kısa dönem mortalite':main<20?'Orta':main<30?'Yüksek':'Çok yüksek',level:lv(main),tiles,lines,bar:{min:6,max:40,val:main,bands:[[10,'low'],[20,'mid'],[40,'high']]}}},
+ ref:'Kamath PS ve ark. Hepatology 2001;33:464–70. Kim WR ve ark. NEJM 2008;359:1018–26. Kim WR ve ark. Gastroenterology 2021;161:1887–95 (MELD 3.0).'});
+
+add({id:'albi',cat:'liver',grp:'Siroz prognozu',name:'ALBI skoru',short:'Albümin–bilirübin derecesi',tags:'albi hcc albumin bilirubin',
+ desc:'HCC ve kronik karaciğer hastalığında karaciğer fonksiyonunun nesnel derecelendirmesi.',
+ inputs:[f('bili'),f('alb')],
+ calc(v){const s=log10(v.bili*17.1)*0.66+(v.alb*10)*-0.085;const g=s<=-2.60?1:s<=-1.39?2:3;
+  return {score:fx(s,2),unit:'',title:'ALBI derece '+g,level:g===1?'low':g===2?'mid':'high',pill:false,bar:{min:-4,max:0,val:s,bands:[[-2.6,'low'],[-1.39,'mid'],[0,'high']]},
+   lines:['Derece 1: ≤ −2,60 · Derece 2: −2,60 ile −1,39 · Derece 3: > −1,39','ALBI derece 2 alt sınıflaması (mALBI): 2a ≤ −2,27; 2b > −2,27'+(g===2?` → bu hasta: ${s<=-2.27?'2a':'2b'}`:'')]}},
+ ref:'Johnson PJ ve ark. J Clin Oncol 2015;33:550–8.'});
+
+add({id:'fib4',cat:'liver',grp:'Fibrozis (non-invaziv)',name:'FIB-4',short:'İleri fibrozis riski',tags:'fib4 fibrozis masld nafld',
+ desc:'Yaş, AST, ALT ve trombosit ile ileri fibrozis (≥F3) olasılığı.',
+ inputs:[f('age'),f('ast'),f('alt'),f('plt')],
+ calc(v){const s=v.age*v.ast/(v.plt*sqrt(v.alt));const lo=v.age>=65?2.0:1.3;const lvl=s<lo?'low':s>2.67?'high':'mid';
+  const adv=lvl==='low'?['İleri fibrozis olasılığı düşük; risk faktörü devam ediyorsa 1–3 yılda tekrar.']:lvl==='mid'?['Belirsiz bölge: ikinci basamak test (VCTE/LSM veya ELF) önerilir.']:['İleri fibrozis olası: VCTE ile doğrulama ve hepatoloji yönlendirmesi.'];
+  const lines=[`Eşikler: <${fx(lo,2)}${v.age>=65?' (≥65 yaş)':''} düşük · ${fx(lo,2)}–2,67 belirsiz · >2,67 yüksek`];if(v.age<35)lines.push('35 yaş altında FIB-4 güvenilirliği düşüktür.');
+  return {score:fx(s,2),title:lvl==='low'?'İleri fibrozis dışlanıyor':lvl==='mid'?'Belirsiz':'İleri fibrozis olası',level:lvl,bar:{min:0,max:5,val:s,bands:[[lo,'low'],[2.67,'mid'],[5,'high']]},lines,advice:adv}},
+ ref:'Sterling RK ve ark. Hepatology 2006;43:1317–25. EASL–EASD–EASO MASLD Kılavuzu 2024.'});
+
+add({id:'apri',cat:'liver',grp:'Fibrozis (non-invaziv)',name:'APRI',short:'AST/trombosit oranı',tags:'apri fibrozis hepatit c',
+ desc:'AST/trombosit oranı indeksi ile anlamlı fibrozis ve siroz tahmini (özellikle kronik hepatit C).',
+ inputs:[f('ast'),{k:'astuln',l:'AST üst referans sınırı',t:'num',u:'U/L',d:40},f('plt')],
+ calc(v){const s=(v.ast/v.astuln)/v.plt*100;const lvl=s<0.5?'low':s>1.5?'high':'mid';
+  return {score:fx(s,2),title:s<0.5?'Anlamlı fibrozis olasılığı düşük':s>2?'Siroz olası':s>1.5?'Anlamlı fibrozis olası':'Belirsiz',level:lvl,bar:{min:0,max:3,val:s,bands:[[0.5,'low'],[1.5,'mid'],[3,'high']]},
+   lines:['≥F2: <0,5 dışlar, >1,5 destekler','Siroz: <1,0 dışlar, >2,0 destekler']}},
+ ref:'Wai CT ve ark. Hepatology 2003;38:518–26. WHO HCV Kılavuzu 2014.'});
+
+add({id:'nfs',cat:'liver',grp:'Fibrozis (non-invaziv)',name:'NAFLD Fibrozis Skoru',short:'NFS',tags:'nfs nafld masld fibrozis',
+ desc:'MASLD/NAFLD hastalarında ileri fibrozis tahmini.',
+ inputs:[f('age'),f('bmi'),{k:'ifg',l:'Bozulmuş açlık glukozu veya diyabet',t:'chk',sh:1},f('ast'),f('alt'),f('plt'),f('alb')],
+ calc(v){const s=-1.675+0.037*v.age+0.094*v.bmi+1.13*(v.ifg?1:0)+0.99*v.ast/v.alt-0.013*v.plt-0.66*v.alb;const lo=v.age>=65?0.12:-1.455;const lvl=s<lo?'low':s>0.676?'high':'mid';
+  return {score:fx(s,2),title:lvl==='low'?'İleri fibrozis dışlanıyor (F0–F2)':lvl==='mid'?'Belirsiz':'İleri fibrozis olası (F3–F4)',level:lvl,bar:{min:-4,max:3,val:s,bands:[[lo,'low'],[0.676,'mid'],[3,'high']]},
+   lines:[`Eşikler: < ${fx(lo,3)}${v.age>=65?' (≥65 yaş, McPherson)':''} düşük · > 0,676 yüksek`]}},
+ ref:'Angulo P ve ark. Hepatology 2007;45:846–54. McPherson S ve ark. Am J Gastroenterol 2017;112:740–51.'});
+
+add({id:'agile',cat:'liver',grp:'Fibrozis (non-invaziv)',name:'Agile 3+ ve Agile 4',short:'VCTE tabanlı',tags:'agile fibroscan masld f3 f4 siroz',
+ desc:'LSM (VCTE), AST/ALT, trombosit, diyabet, cinsiyet ve yaş ile ileri fibrozis (Agile 3+) ve siroz (Agile 4) tahmini.',
+ inputs:[f('lsm'),f('ast'),f('alt'),f('plt'),f('dm'),f('sex'),f('age')],
+ calc(v){const male=v.sex==='m'?1:0,dm=v.dm?1:0,ratio=v.alt/v.ast;
+  const a3=logistic(-3.92368+2.29714*ln(v.lsm)-0.00902*v.plt-0.98633*ratio+1.08636*dm-0.38581*male+0.03018*v.age);
+  const a4=logistic(7.50139-15.42498/sqrt(v.lsm)-0.01378*v.plt-1.41149*ratio-0.53281*male+0.41741*dm);
+  const l3=a3<0.451?'low':a3>=0.679?'high':'mid',l4=a4<0.251?'low':a4>=0.565?'high':'mid';
+  const t3={low:'≥F3 dışlanıyor',mid:'Belirsiz',high:'≥F3 olası'}[l3],t4={low:'Siroz dışlanıyor',mid:'Belirsiz',high:'Siroz olası'}[l4];
+  const top=l4==='high'?'high':l3==='high'?'high':(l3==='mid'||l4==='mid')?'mid':'low';
+  return {title:`${t3} · ${t4}`,level:top,pill:top==='low'?'Düşük risk':top==='mid'?'Belirsiz bölge':'Yüksek risk',tiles:[{label:'Agile 3+ (≥F3)',value:fx(a3,3),sub:t3,level:l3},{label:'Agile 4 (F4)',value:fx(a4,3),sub:t4,level:l4}],
+   lines:['Agile 3+: <0,451 dışlama · ≥0,679 doğrulama','Agile 4: <0,251 dışlama · ≥0,565 doğrulama','Formülde cinsiyet: erkek = 1, kadın = 0']}},
+ ref:'Sanyal AJ ve ark. J Hepatol 2023;78:247–59.'});
+
+add({id:'fast',cat:'liver',grp:'Fibrozis (non-invaziv)',name:'FAST skoru',short:'Fibrotik MASH',tags:'fast fibroscan mash nash cap',
+ desc:'FibroScan-AST skoru: NAS ≥4 ve F ≥2 olan fibrotik MASH (risk altında MASH) olasılığı.',
+ inputs:[f('lsm'),f('cap'),f('ast')],
+ calc(v){const x=-1.65+1.07*ln(v.lsm)+2.66e-8*Math.pow(v.cap,3)-63.3/v.ast;const s=logistic(x);const lvl=s<=0.35?'low':s>=0.67?'high':'mid';
+  return {score:fx(s,2),title:lvl==='low'?'Fibrotik MASH dışlanıyor':lvl==='mid'?'Belirsiz':'Fibrotik MASH olası',level:lvl,bar:{min:0,max:1,val:s,bands:[[0.35,'low'],[0.67,'mid'],[1,'high']]},lines:['≤0,35 dışlama (duyarlılık ~%90) · ≥0,67 doğrulama (özgüllük ~%90)']}},
+ ref:'Newsome PN ve ark. Lancet Gastroenterol Hepatol 2020;5:362–73.'});
+
+add({id:'baveno',cat:'liver',grp:'Fibrozis (non-invaziv)',name:'Baveno VII — cACLD / CSPH',short:'LSM + trombosit (+SSM)',tags:'baveno cacld csph portal hipertansiyon varis lsm ssm dalak sertliği',
+ desc:'Kompanse ileri kronik karaciğer hastalığı (cACLD), klinik anlamlı portal hipertansiyon (CSPH) ve tarama endoskopisi gereksinimi.',
+ inputs:[f('lsm'),f('plt'),f('ssm',{opt:1}),{k:'etio',l:'Etiyoloji',t:'sel',o:[['vir','Viral (HBV/HCV)'],['alc','Alkol'],['masld','MASLD — VKİ <30'],['obese','MASLD — VKİ ≥30'],['oth','Diğer / kolestatik']]}],
+ calc(v){const L=v.lsm,P=v.plt,lines=[],adv=[];let lvl='low',title;
+  if(L<7)title='cACLD dışlanıyor';else if(L<10)title='cACLD olası değil';else if(L<15)title='cACLD düşündürücü';else title='cACLD yüksek olasılık';
+  lines.push(`LSM <10 kPa cACLD'yi dışlar; 10–15 düşündürücü; >15 kPa yüksek olasılık.`);
+  let csph='Belirsiz (gri bölge)';
+  if(L<=15&&P>=150){csph='CSPH dışlanıyor (duyarlılık/NPV >%90)';}
+  else if(L>=25&&v.etio!=='obese'&&v.etio!=='oth'){csph='CSPH mevcut (özgüllük/PPV >%90)';lvl='high'}
+  else if((L>=20&&L<25&&P<150)||(L>=15&&L<20&&P<110)){csph='CSPH riski ≥%60';lvl='mid'}
+  else if(L>=15)lvl='mid';
+  if(v.etio==='obese'&&L>=25)lines.push('Obez MASLD hastalarında LSM ≥25 kPa ile CSPH kuralı daha az güvenilir; ANTICIPATE-NASH modeli önerilir.');
+  if(L<20&&P>150)adv.push('Tarama endoskopisi gerekmez (LSM <20 kPa ve trombosit >150): yıllık LSM/trombosit izlemi.');
+  else adv.push('Tarama endoskopisi kriterleri karşılanmıyor: varis taraması (veya CSPH varsa doğrudan NSBB — karvedilol) planlayın.');
+  if(lvl==='high')adv.push('CSPH varlığında dekompansasyonu önlemek için NSBB (karvedilol tercih) önerilir.');
+  if(v.ssm!=null){if(v.etio==='vir'){if(v.ssm<21)lines.push(`SSM ${fx(v.ssm)} kPa (<21): viral cACLD'de CSPH dışlanır.`);else if(v.ssm>50)lines.push(`SSM ${fx(v.ssm)} kPa (>50): viral cACLD'de CSPH olası.`);else lines.push(`SSM ${fx(v.ssm)} kPa: gri bölge (21–50).`)}
+   if(!(L<20&&P>150)&&v.ssm<=40)lines.push('SSM ≤40 kPa: yüksek riskli varis olasılığı düşük; endoskopiden kaçınılabilir (Baveno VII).');}
+  return {title,pill:csph,level:lvl,lines,advice:adv}},
+ ref:'de Franchis R ve ark. Baveno VII. J Hepatol 2022;76:959–74.'});
+
+add({id:'maddrey',cat:'liver',grp:'Alkolik hepatit',name:'Maddrey Diskriminan Fonksiyonu',short:'mDF',tags:'maddrey alkolik hepatit steroid',
+ desc:'Alkolik hepatitte ciddiyet ve kortikosteroid adaylığı.',
+ inputs:[{k:'pt',l:'Protrombin zamanı (hasta)',t:'num',u:'sn'},{k:'ptc',l:'Protrombin zamanı (kontrol)',t:'num',u:'sn',d:12},f('bili')],
+ calc(v){const s=4.6*(v.pt-v.ptc)+v.bili;const sev=s>=32;
+  return {score:fx(s,1),title:sev?'Ağır alkolik hepatit':'Ağır değil',level:sev?'high':'low',bar:{min:0,max:80,val:Math.max(0,s),bands:[[32,'low'],[80,'high']]},lines:['mDF ≥32: ağır alkolik hepatit, 28 günlük mortalite %30–50'],
+   advice:sev?['Kontrendikasyon yoksa (aktif enfeksiyon, GİS kanama, böbrek yetmezliği) prednizolon 40 mg/gün 28 gün düşünülebilir.','7. günde Lille skoru ile yanıt değerlendirmesi.']:['Destek tedavisi, alkol bırakma, beslenme desteği.']}},
+ ref:'Maddrey WC ve ark. Gastroenterology 1978;75:193–9. Carithers RL ve ark. Ann Intern Med 1989;110:685–90.'});
+
+add({id:'lille',cat:'liver',grp:'Alkolik hepatit',name:'Lille modeli',short:'Steroid yanıtı (7. gün)',tags:'lille alkolik hepatit steroid yanıt',
+ desc:'Kortikosteroid tedavisinin 7. gününde yanıtın değerlendirilmesi.',
+ inputs:[f('age'),f('alb',{l:'Albümin (başlangıç)'}),{k:'b0',l:'Bilirübin — 0. gün',t:'num',u:U.bili},{k:'b7',l:'Bilirübin — 7. gün',t:'num',u:U.bili},{k:'cr13',l:'Böbrek yetmezliği (kreatinin >1,3 mg/dL)',t:'chk'},{k:'pt',l:'Protrombin zamanı (başlangıç)',t:'num',u:'sn'}],
+ calc(v){const b0=v.b0*17.1,b7=v.b7*17.1;const R=3.19-0.101*v.age+0.147*(v.alb*10)+0.0165*(b0-b7)-0.206*(v.cr13?1:0)-0.0065*b0-0.0096*v.pt;const s=exp(-R)/(1+exp(-R));const nr=s>=0.45;
+  return {score:fx(s,3),title:nr?'Steroide yanıtsız':'Steroide yanıtlı',level:nr?'high':'low',bar:{min:0,max:1,val:s,bands:[[0.45,'low'],[1,'high']]},lines:['≥0,45: yanıtsız — 6 aylık sağkalım ~%25','<0,45: yanıtlı — 6 aylık sağkalım ~%85'],advice:nr?['Steroidi kesmeyi düşünün; erken nakil değerlendirmesi (seçilmiş hastalar).']:['Steroide 28 güne tamamlayacak şekilde devam.']}},
+ ref:'Louvet A ve ark. Hepatology 2007;45:1348–54.'});
+
+add({id:'gahs',cat:'liver',grp:'Alkolik hepatit',name:'Glasgow Alkolik Hepatit Skoru',short:'GAHS',tags:'gahs glasgow alkolik hepatit',
+ desc:'Alkolik hepatitte 28 ve 84 günlük sağkalım tahmini.',
+ inputs:[f('age'),f('wbc'),f('bun'),f('inr',{l:'INR (PT oranı)'}),f('bili')],
+ calc(v){const urea=v.bun/2.8,b=v.bili*17.1;const p=[v.age<50?1:2,v.wbc<15?1:2,urea<5?1:2,v.inr<1.5?1:v.inr<=2?2:3,b<125?1:b<=250?2:3];const s=sum(p);
+  return {score:s,unit:'puan',title:s>=9?'Kötü prognoz':'Daha iyi prognoz',level:s>=9?'high':'low',bar:{min:5,max:12,val:s,bands:[[8.5,'low'],[12,'high']]},lines:[`Alt puanlar — yaş ${p[0]}, lökosit ${p[1]}, üre ${p[2]}, INR ${p[3]}, bilirübin ${p[4]}`,'GAHS ≥9 ve mDF ≥32: steroid ile sağkalım yararı gösterilmiştir.']}},
+ ref:'Forrest EH ve ark. Gut 2005;54:1174–9.'});
+
+add({id:'abic',cat:'liver',grp:'Alkolik hepatit',name:'ABIC skoru',short:'Yaş-bilirübin-INR-kreatinin',tags:'abic alkolik hepatit',
+ desc:'Alkolik hepatitte 90 günlük sağkalım risk sınıflaması.',
+ inputs:[f('age'),f('bili'),f('cr'),f('inr')],
+ calc(v){const s=v.age*0.1+v.bili*0.08+v.cr*0.3+v.inr*0.8;const lvl=s<6.71?'low':s<9?'mid':'high';
+  return {score:fx(s,2),title:{low:'Düşük risk (90 gün sağkalım ~%100)',mid:'Orta risk (~%70)',high:'Yüksek risk (~%25)'}[lvl],level:lvl,bar:{min:4,max:12,val:s,bands:[[6.71,'low'],[9,'mid'],[12,'high']]},lines:['<6,71 düşük · 6,71–8,99 orta · ≥9 yüksek']}},
+ ref:'Dominguez M ve ark. Am J Gastroenterol 2008;103:2747–56.'});
+
+add({id:'aclf',cat:'liver',grp:'Siroz prognozu',name:'EASL-CLIF ACLF derecesi (CLIF-C OF / ACLF / AD)',short:'Akut-kronik karaciğer yetmezliği',tags:'aclf clif canonic organ yetmezliği',
+ desc:'Akut dekompanse sirozda organ yetmezliği, ACLF derecesi ve CLIF-C ACLF / CLIF-C AD prognostik skorları.',
+ inputs:[sec('Organ sistemleri'),f('bili'),f('cr'),{k:'rrt',l:'Renal replasman tedavisi',t:'chk'},{k:'heg',l:'Hepatik ensefalopati (West Haven)',t:'sel',o:[[0,'Yok'],[1,'Evre 1–2'],[3,'Evre 3–4']]},f('inr'),f('map'),{k:'vaso',l:'Vazopressör kullanımı',t:'chk'},
+  {k:'resp',l:'Solunum',t:'sel',o:[[1,'PaO₂/FiO₂ >300 (SpO₂/FiO₂ >357)'],[2,'PaO₂/FiO₂ 201–300 (SpO₂/FiO₂ 215–357)'],[3,'PaO₂/FiO₂ ≤200 (SpO₂/FiO₂ ≤214) veya mekanik ventilasyon']]},
+  sec('Prognostik skorlar için'),f('age'),f('wbc'),f('na',{opt:1,h:'ACLF yoksa CLIF-C AD skoru için'})],
+ calc(v){const liv=v.bili<6?1:v.bili<12?2:3;const kid=v.rrt?3:v.cr<2?1:v.cr<3.5?2:3;const br=v.heg===0?1:v.heg===1?2:3;const co=v.inr<2?1:v.inr<2.5?2:3;const ci=v.vaso?3:v.map>=70?1:2;const re=v.resp;
+  const ofs=liv+kid+br+co+ci+re;
+  const fail={liver:liv===3,kidney:kid>=2,brain:br===3,coag:co===3,circ:ci===3,resp:re===3};const nf=Object.values(fail).filter(Boolean).length;
+  const crMod=v.cr>=1.5&&v.cr<2,heMod=v.heg===1;let grade=0;
+  if(nf>=3)grade=3;else if(nf===2)grade=2;else if(nf===1){if(fail.kidney)grade=1;else if(fail.brain)grade=crMod?1:0;else grade=(crMod||heMod)?1:0}
+  const names={liver:'karaciğer',kidney:'böbrek',brain:'beyin',coag:'koagülasyon',circ:'dolaşım',resp:'solunum'};
+  const lines=[`CLIF-C OF skoru: ${ofs} (karaciğer ${liv}, böbrek ${kid}, beyin ${br}, koagülasyon ${co}, dolaşım ${ci}, solunum ${re})`,`Organ yetmezlikleri: ${nf?Object.keys(fail).filter(k=>fail[k]).map(k=>names[k]).join(', '):'yok'}`];
+  const tiles=[{label:'CLIF-C OF',value:ofs,level:'info'}];
+  if(grade>0){const sc=10*(0.33*ofs+0.04*v.age+0.63*ln(v.wbc)-2);tiles.push({label:'CLIF-C ACLF',value:fx(sc,0),level:sc>=64?'high':sc>=45?'mid':'low',sub:sc>=70?'≥70: 28 gün mortalite çok yüksek':''});lines.push('28 günlük mortalite (CANONIC): ACLF-1 ~%22, ACLF-2 ~%32, ACLF-3 ~%73');
+   if(grade===3)lines.push('ACLF-3 ve CLIF-C ACLF >70 (≥4 organ yetmezliği) — 3–7. günde sürerse yoğun bakım desteğinin yararsızlığı tartışılabilir.')}
+  else if(v.na!=null){const ad=10*(0.03*v.age+0.66*ln(Math.max(v.cr,0.1))+1.71*ln(v.inr)+0.88*ln(v.wbc)-0.05*v.na+8);tiles.push({label:'CLIF-C AD',value:fx(ad,0),level:ad>=60?'high':ad>45?'mid':'low',sub:ad>=60?'Yüksek risk':ad>45?'Orta risk':'Düşük risk'})}
+  return {score:grade?('ACLF-'+grade):'ACLF yok',pill:grade?{1:'Derece 1',2:'Derece 2',3:'Derece 3'}[grade]:'Akut dekompansasyon',title:grade?'Akut-kronik karaciğer yetmezliği':'Organ yetmezliği kriterleri ACLF için yetersiz',level:grade===0?'low':grade===1?'mid':'high',tiles,lines,
+   advice:grade?['Tetikleyici araştırın: enfeksiyon (tanısal parasentez dahil), alkol, ilaç, GİS kanama.','Yoğun bakım değerlendirmesi; uygun hastada erken nakil merkezine sevk.']:[]}},
+ ref:'Moreau R ve ark. Gastroenterology 2013;144:1426–37. Jalan R ve ark. J Hepatol 2014;61:1038–47. EASL ACLF Kılavuzu 2023.'});
+
+add({id:'ascites',cat:'liver',grp:'Siroz prognozu',name:'Asit analizi — SAAG ve SBP',short:'Parasentez yorumu',tags:'asit saag sbp parasentez pmn profilaksi',
+ desc:'Serum–asit albümin gradyanı, spontan bakteriyel peritonit tanısı ve primer profilaksi kriterleri.',
+ inputs:[f('alb',{l:'Serum albümin'}),{k:'aalb',l:'Asit albümini',t:'num',u:U.alb},{k:'atp',l:'Asit total protein',t:'num',u:'g/dL',opt:1},{k:'pmn',l:'Asit PMN sayısı',t:'num',u:'/mm³',opt:1,h:'Lökosit × nötrofil %'},
+  sec('Primer SBP profilaksisi için (isteğe bağlı)'),f('cr',{opt:1}),f('bun',{opt:1}),f('na',{opt:1}),{k:'cps',l:'Child-Pugh puanı',t:'num',opt:1},f('bili',{opt:1})],
+ calc(v){const s=v.alb-v.aalb,lines=[],adv=[];let lvl='info';const ph=s>=1.1;
+  lines.push(ph?'SAAG ≥1,1 g/dL: portal hipertansif asit (siroz, kalp yetmezliği, Budd-Chiari, sinüzoidal obstrüksiyon).':'SAAG <1,1 g/dL: portal hipertansiyon dışı (peritoneal karsinomatozis, tüberküloz, pankreatik, nefrotik sendrom).');
+  if(ph&&v.atp!=null)lines.push(v.atp>=2.5?'Asit proteini ≥2,5 g/dL ile birlikte: kardiyak asit / Budd-Chiari düşünün.':'Asit proteini <2,5 g/dL ile birlikte: sirotik asit ile uyumlu.');
+  let title='SAAG '+fx(s,2)+' g/dL';
+  if(v.pmn!=null){if(v.pmn>=250){title+=' · SBP';lvl='high';adv.push('SBP: ampirik antibiyotik (toplum kaynaklı: 3. kuşak sefalosporin; nozokomiyal: yerel direnç profiline göre).','Albümin 1,5 g/kg 1. gün, 1 g/kg 3. gün (özellikle kreatinin >1 mg/dL, BUN >30 mg/dL veya bilirübin >4 mg/dL).','48 saatte kontrol parasentez: PMN <%25 düşüş → tedavi başarısızlığı.')}else lines.push('PMN <250/mm³: SBP tanısı yok.')}
+  if(v.atp!=null&&v.atp<1.5){const renal=(v.cr!=null&&v.cr>=1.2)||(v.bun!=null&&v.bun>=25)||(v.na!=null&&v.na<=130);const liver=v.cps!=null&&v.cps>=9&&v.bili!=null&&v.bili>=3;
+   if(renal||liver){adv.push('Primer SBP profilaksisi kriterleri karşılanıyor (asit proteini <1,5 g/dL + böbrek/karaciğer kriteri): norfloksasin/siprofloksasin düşünülebilir.')}else lines.push('Asit proteini <1,5 g/dL: böbrek (Cr ≥1,2, BUN ≥25, Na ≤130) veya karaciğer (CP ≥9 + bilirübin ≥3) kriteri eklenirse primer profilaksi düşünülür.')}
+  return {score:fx(s,2),unit:'g/dL SAAG',title:ph?'Portal hipertansif asit':'Portal hipertansiyon dışı asit',pill:v.pmn!=null?(v.pmn>=250?'SBP':'SBP yok'):'SAAG',level:lvl,lines,advice:adv}},
+ ref:'Runyon BA ve ark. Ann Intern Med 1992;117:215–20. EASL Dekompanse Siroz Kılavuzu 2018. AASLD Asit Rehberi 2021.'});
+
+add({id:'bclc',cat:'liver',grp:'HCC',name:'BCLC evreleme (2022)',short:'HCC evresi ve tedavi',tags:'bclc hcc hepatoselüler karsinom evre',
+ desc:'Hepatoselüler karsinomda Barselona evrelemesi ve tedavi önerisi.',
+ inputs:[{k:'ps',l:'ECOG performans durumu',t:'sel',o:[[0,'0'],[1,'1–2'],[3,'3–4']]},{k:'lf',l:'Karaciğer fonksiyonu',t:'sel',o:[['ok','Korunmuş'],['end','Son dönem (nakil adayı değil, Child-Pugh C)']]},
+  {k:'tm',l:'Tümör yükü',t:'sel',o:[['vs','Tek nodül ≤2 cm'],['a','Tek nodül >2 cm veya 2–3 nodül, hepsi ≤3 cm'],['b','Multinodüler (A dışında)'],['c','Portal invazyon ve/veya ekstrahepatik yayılım']]}],
+ calc(v){let st;if(v.lf==='end'||v.ps===3)st='D';else if(v.tm==='c'||v.ps===1)st='C';else st={vs:'0',a:'A',b:'B'}[v.tm];
+  const T={'0':['Çok erken evre','Ablasyon; uygun değilse rezeksiyon. Beklenen sağkalım >5 yıl.'],A:['Erken evre','Rezeksiyon (portal hipertansiyon/bilirübin uygunsa), karaciğer nakli (Milan içi) veya ablasyon. Sağkalım >5 yıl.'],B:['Ara evre','Genişletilmiş kriterlerle nakil, TACE (iyi tanımlı nodüller) veya diffüz/infiltratif ise sistemik tedavi. Sağkalım >2,5 yıl.'],C:['İleri evre','Sistemik tedavi: atezolizumab+bevasizumab veya durvalumab+tremelimumab (1. basamak). Sağkalım >2 yıl.'],D:['Terminal evre','En iyi destek tedavisi (seçilmiş hastada nakil). Sağkalım <3 ay.']};
+  return {score:'BCLC '+st,pill:T[st][0],title:T[st][0],level:st==='0'||st==='A'?'low':st==='B'?'mid':'high',advice:[T[st][1]],lines:['Tedavi kararı multidisipliner tümör konseyinde, hasta tercihi ve "tedavi evre kayması" ilkesiyle verilmelidir.']}},
+ ref:'Reig M ve ark. J Hepatol 2022;76:681–93.'});
+
+add({id:'milan',cat:'liver',grp:'HCC',name:'Milan / UCSF / Up-to-seven',short:'HCC nakil kriterleri',tags:'milan ucsf up to seven hcc nakil transplant',
+ desc:'Hepatoselüler karsinomda karaciğer nakli seçim kriterleri.',
+ inputs:[{k:'n',l:'Nodül sayısı',t:'num'},{k:'big',l:'En büyük nodül çapı',t:'num',u:'cm'},{k:'tot',l:'Toplam tümör çapı',t:'num',u:'cm',opt:1,h:'UCSF için (çoklu nodül)'},{k:'vi',l:'Makrovasküler invazyon',t:'chk'},{k:'eh',l:'Ekstrahepatik yayılım',t:'chk'}],
+ calc(v){const ok=!v.vi&&!v.eh;const milan=ok&&((v.n===1&&v.big<=5)||(v.n>=2&&v.n<=3&&v.big<=3));
+  let ucsf=null;if(ok){if(v.n===1)ucsf=v.big<=6.5;else if(v.n<=3&&v.tot!=null)ucsf=v.big<=4.5&&v.tot<=8;else if(v.n>3)ucsf=false}else ucsf=false;
+  const u7=ok&&(v.n+v.big<=7);
+  const t=(b)=>b==null?'—':b?'İçinde':'Dışında';
+  return {title:milan?'Milan kriterleri içinde':'Milan kriterleri dışında',level:milan?'low':ucsf||u7?'mid':'high',pill:milan?'Nakil için uygun':'Genişletilmiş kriter / downstaging',tiles:[{label:'Milan',value:t(milan),level:milan?'low':'high'},{label:'UCSF',value:t(ucsf),level:ucsf?'low':ucsf==null?'info':'high',sub:ucsf==null?'Toplam çap gerekli':''},{label:'Up-to-seven',value:t(u7),level:u7?'low':'high'}],
+   lines:['Milan: tek ≤5 cm veya ≤3 nodül, her biri ≤3 cm; vasküler invazyon/ekstrahepatik yayılım yok','UCSF: tek ≤6,5 cm veya ≤3 nodül, en büyüğü ≤4,5 cm ve toplam ≤8 cm','Up-to-seven: en büyük nodül (cm) + nodül sayısı ≤7']}},
+ ref:'Mazzaferro V ve ark. NEJM 1996;334:693–9. Yao FY ve ark. Hepatology 2001;33:1394–403. Mazzaferro V ve ark. Lancet Oncol 2009;10:35–43.'});
+
+add({id:'pageb',cat:'liver',grp:'HCC',name:'PAGE-B',short:'HBV\'de HCC riski',tags:'page-b hbv hcc risk entekavir tenofovir',
+ desc:'Antiviral (ETV/TDF) alan beyaz ırk kronik hepatit B hastalarında 5 yıllık HCC riski.',
+ inputs:[f('age'),f('sex'),f('plt')],
+ calc(v){const a=v.age<30?0:v.age<40?2:v.age<50?4:v.age<60?6:v.age<70?8:10;const s=a+(v.sex==='m'?6:0)+(v.plt>=200?0:v.plt>=100?6:9);const lvl=s<=9?'low':s<=17?'mid':'high';
+  return {score:s,unit:'puan',title:{low:'Düşük risk (5 yıl HCC ~%0)',mid:'Orta risk (~%3)',high:'Yüksek risk (~%17)'}[lvl],level:lvl,bar:{min:0,max:25,val:s,bands:[[9.5,'low'],[17.5,'mid'],[25,'high']]},advice:lvl==='low'?['HCC sürveyansı tartışmalı/gereksiz olabilir (siroz yoksa).']:['6 ayda bir USG (± AFP) ile HCC sürveyansı.']}},
+ ref:'Papatheodoridis G ve ark. J Hepatol 2016;64:800–6.'});
+
+add({id:'rfactor',cat:'liver',grp:'Hepatit / DILI / otoimmün',name:'R faktörü (karaciğer hasar paterni)',short:'Hepatoselüler / kolestatik',tags:'r faktör dili ilaç hasarı hepatoselüler kolestatik',
+ desc:'İlaç kaynaklı karaciğer hasarında (DILI) ve akut karaciğer enzim yüksekliğinde hasar paterni.',
+ inputs:[f('alt'),{k:'altuln',l:'ALT üst referans sınırı',t:'num',u:'U/L',d:40},f('alp'),{k:'alpuln',l:'ALP üst referans sınırı',t:'num',u:'U/L',d:120},f('bili',{opt:1,h:'Hy kuralı değerlendirmesi için'}),{k:'biliuln',l:'Bilirübin üst sınırı',t:'num',u:'mg/dL',d:1.2,opt:1}],
+ calc(v){const R=(v.alt/v.altuln)/(v.alp/v.alpuln);const p=R>=5?'Hepatoselüler':R<=2?'Kolestatik':'Mikst';const lines=[`ALT ${fx(v.alt/v.altuln,1)} × ÜSD · ALP ${fx(v.alp/v.alpuln,1)} × ÜSD`,'R ≥5 hepatoselüler · 2–5 mikst · ≤2 kolestatik'];let warn='';
+  if(v.bili!=null&&v.biliuln&&v.alt>=3*v.altuln&&v.bili>=2*v.biliuln&&v.alp<2*v.alpuln)warn='Hy kuralı karşılanıyor (ALT ≥3×ÜSD + bilirübin ≥2×ÜSD, ALP <2×ÜSD): ciddi DILI riski (mortalite/nakil ~%10).';
+  return {score:fx(R,2),title:p+' hasar',level:'info',pill:p,lines,warn,advice:['Nedensellik değerlendirmesi için RUCAM (ve hepatoselüler/kolestatik pattern\'e uygun ayırıcı tanı) kullanın.']}},
+ ref:'Danan G, Benichou C. J Clin Epidemiol 1993;46:1323–30. EASL DILI Kılavuzu 2019.'});
+
+add({id:'aih',cat:'liver',grp:'Hepatit / DILI / otoimmün',name:'Basitleştirilmiş OİH skoru',short:'Otoimmün hepatit',tags:'otoimmün hepatit aih oih ana asma lkm igg',
+ desc:'Otoimmün hepatit tanısında basitleştirilmiş IAIHG kriterleri.',
+ inputs:[{k:'ab',l:'Otoantikor',t:'sel',o:[[0,'Negatif'],[1,'ANA veya ASMA ≥1:40'],[2,'ANA veya ASMA ≥1:80, ya da LKM ≥1:40, ya da SLA pozitif']]},{k:'igg',l:'IgG',t:'sel',o:[[0,'Normal'],[1,'> ÜSD'],[2,'> 1,10 × ÜSD']]},{k:'hist',l:'Histoloji',t:'sel',o:[[0,'Uyumsuz'],[1,'OİH ile uyumlu'],[2,'Tipik OİH']]},{k:'vir',l:'Viral hepatit',t:'sel',o:[[2,'Yok'],[0,'Var']]}],
+ calc(v){const s=v.ab+v.igg+v.hist+v.vir;return {score:s,unit:'puan',title:s>=7?'Kesin otoimmün hepatit':s===6?'Olası otoimmün hepatit':'OİH kriterleri karşılanmıyor',level:s>=7?'high':s===6?'mid':'low',pill:s>=7?'Kesin':s===6?'Olası':'Düşük olasılık',bar:{min:0,max:8,val:s,bands:[[5.5,'low'],[6.5,'mid'],[8,'high']]},lines:['Otoantikor puanı en fazla 2 olabilir.','Tipik histoloji: interface hepatit, lenfositik/lenfoplazmasitik infiltrasyon, emperipolezis ve rozet formasyonu.']}},
+ ref:'Hennes EM ve ark. Hepatology 2008;48:169–76.'});
+
+add({id:'mayopsc',cat:'liver',grp:'Hepatit / DILI / otoimmün',name:'Revize Mayo PSK risk skoru',short:'Primer sklerozan kolanjit',tags:'psk psc mayo sklerozan kolanjit',
+ desc:'Primer sklerozan kolanjitte sağkalım riski.',
+ inputs:[f('age'),f('bili'),f('alb'),f('ast'),{k:'vb',l:'Varis kanaması öyküsü',t:'chk'}],
+ calc(v){const R=0.03*v.age+0.54*ln(v.bili)+0.54*ln(v.ast)+1.24*(v.vb?1:0)-0.84*v.alb;const lvl=R<=0?'low':R<=2?'mid':'high';
+  return {score:fx(R,2),title:{low:'Düşük risk',mid:'Orta risk',high:'Yüksek risk'}[lvl],level:lvl,bar:{min:-3,max:4,val:R,bands:[[0,'low'],[2,'mid'],[4,'high']]},lines:['≤0 düşük · 0–2 orta · >2 yüksek risk']}},
+ ref:'Kim WR ve ark. Mayo Clin Proc 2000;75:688–94.'});
+
+})();
+
+/* ================= GastroSkor — skor tanımları (2/3): Pankreas, Bağırsak ================= */
+(function(){
+'use strict';
+const {ln,exp,sqrt,clamp,fx,pct,logistic,sum}=window.GS_H;const {F,f,U,sec,note}=window.GS_F;const X=window.GS_X;const C=window.GS_CALCS;const add=o=>C.push(o);
+const cnt=(v,keys)=>keys.filter(k=>v[k]).length;
+
+/* =========================================================
+   PANKREAS
+   ========================================================= */
+add({id:'bisap',cat:'pancreas',grp:'Akut pankreatit',name:'BISAP',short:'İlk 24 saat mortalite',tags:'bisap akut pankreatit',
+ desc:'Akut pankreatitte ilk 24 saatte hastane mortalitesi tahmini.',
+ inputs:[f('bun'),{k:'ment',l:'Bilinç bozukluğu (GKS <15)',t:'chk',sh:1},{k:'sirs',l:'SIRS (≥2 kriter)',t:'chk',sh:1,h:'SIRS hesaplayıcısını kullanabilirsiniz'},f('age'),{k:'pleural',l:'Plevral efüzyon (görüntülemede)',t:'chk',sh:1}],
+ calc(v){const s=X.bisap(v);const m=['%0,1','%0,4','%1,6','%3,6','%7,4','%9,5'][s];
+  return {score:s,unit:'/ 5',title:s>=3?'Ağır seyir ve mortalite riski artmış':'Düşük risk',level:s>=3?'high':s===2?'mid':'low',bar:{min:0,max:5,val:s,bands:[[1.5,'low'],[2.5,'mid'],[5,'high']]},lines:[`Tahmini hastane mortalitesi: ${m}`,`BUN >25 mg/dL ${v.bun>25?'✓':'—'} · bilinç ${v.ment?'✓':'—'} · SIRS ${v.sirs?'✓':'—'} · yaş >60 ${v.age>60?'✓':'—'} · plevral efüzyon ${v.pleural?'✓':'—'}`]}},
+ ref:'Wu BU ve ark. Gut 2008;57:1698–703.'});
+
+add({id:'ranson',cat:'pancreas',grp:'Akut pankreatit',name:'Ranson kriterleri',short:'Başvuru + 48. saat',tags:'ranson akut pankreatit',
+ desc:'Akut pankreatitte başvuru ve 48. saat kriterleri. Parantez içindeki eşikler biliyer pankreatit içindir.',
+ inputs:[{k:'bil',l:'Etiyoloji',t:'sel',o:[[0,'Biliyer olmayan (alkol vb.)'],[1,'Biliyer (safra taşı)']]},sec('Başvuruda'),
+  {k:'a1',l:'Yaş >55 (biliyer: >70)',t:'chk'},{k:'a2',l:'Lökosit >16.000 (biliyer: >18.000)',t:'chk'},{k:'a3',l:'Glukoz >200 mg/dL (biliyer: >220)',t:'chk'},{k:'a4',l:'LDH >350 U/L (biliyer: >400)',t:'chk'},{k:'a5',l:'AST >250 U/L',t:'chk'},
+  sec('İlk 48 saatte'),{k:'b1',l:'Hematokritte >%10 düşüş',t:'chk'},{k:'b2',l:'BUN artışı >5 mg/dL (biliyer: >2)',t:'chk'},{k:'b3',l:'Kalsiyum <8 mg/dL',t:'chk'},{k:'b4',l:'PaO₂ <60 mmHg (biliyer kriterde yok)',t:'chk'},{k:'b5',l:'Baz açığı >4 mEq/L (biliyer: >5)',t:'chk'},{k:'b6',l:'Sıvı sekestrasyonu >6 L (biliyer: >4 L)',t:'chk'}],
+ calc(v){const a=cnt(v,['a1','a2','a3','a4','a5']);const bk=['b1','b2','b3','b5','b6'];if(!v.bil)bk.push('b4');const b=cnt(v,bk);const s=a+b;const m=s<=2?'%0–3':s<=4?'~%15':s<=6?'~%40':'~%100';
+  return {score:s,unit:'kriter',title:s>=3?'Ağır akut pankreatit':'Hafif akut pankreatit',level:s>=3?'high':'low',bar:{min:0,max:11,val:s,bands:[[2.5,'low'],[4.5,'mid'],[11,'high']]},lines:[`Başvuru: ${a} · 48. saat: ${b}`,`Tarihsel mortalite: ${m}`,'Ranson skoru tam olarak ancak 48. saatte hesaplanabilir.']}},
+ ref:'Ranson JH ve ark. Surg Gynecol Obstet 1974;139:69–81. Ranson JH. Am J Gastroenterol 1982;77:633–8.'});
+
+add({id:'imrie',cat:'pancreas',grp:'Akut pankreatit',name:'Glasgow-Imrie (modifiye Glasgow)',short:'PANCREAS',tags:'glasgow imrie akut pankreatit',
+ desc:'Akut pankreatitte ilk 48 saatte ağır seyir tahmini.',
+ inputs:[{k:'p',l:'PaO₂ <60 mmHg (8 kPa)',t:'chk'},{k:'a',l:'Yaş >55',t:'chk'},{k:'n',l:'Lökosit >15.000/µL',t:'chk'},{k:'c',l:'Kalsiyum <8 mg/dL (2 mmol/L)',t:'chk'},{k:'r',l:'Üre >16 mmol/L (BUN >45 mg/dL)',t:'chk'},{k:'e',l:'LDH >600 U/L',t:'chk'},{k:'al',l:'Albümin <3,2 g/dL',t:'chk'},{k:'s',l:'Glukoz >180 mg/dL (10 mmol/L)',t:'chk'}],
+ calc(v){const s=cnt(v,['p','a','n','c','r','e','al','s']);return {score:s,unit:'/ 8',title:s>=3?'Ağır akut pankreatit olası':'Hafif',level:s>=3?'high':'low',bar:{min:0,max:8,val:s,bands:[[2.5,'low'],[8,'high']]},lines:['≥3 kriter: ağır pankreatit; yoğun bakım/yüksek bağımlılık ünitesi değerlendirmesi.']}},
+ ref:'Blamey SL ve ark. Gut 1984;25:1340–6.'});
+
+add({id:'sirs',cat:'pancreas',grp:'Akut pankreatit',name:'SIRS kriterleri',short:'Sistemik inflamatuvar yanıt',tags:'sirs sepsis inflamasyon',
+ desc:'Sistemik inflamatuvar yanıt sendromu; akut pankreatitte 48 saatten uzun süren SIRS kötü prognoz göstergesidir.',
+ inputs:[f('temp'),f('hr'),f('rr'),{k:'paco2',l:'PaCO₂',t:'num',u:'mmHg',opt:1},f('wbc'),{k:'band',l:'Çomak (band) >%10',t:'chk'}],
+ calc(v){const c=[v.temp>38||v.temp<36,v.hr>90,v.rr>20||(v.paco2!=null&&v.paco2<32),v.wbc>12||v.wbc<4||v.band];const s=c.filter(Boolean).length;
+  return {score:s,unit:'/ 4',title:s>=2?'SIRS mevcut':'SIRS yok',level:s>=2?'high':'low',pill:s>=2?'SIRS +':'SIRS −',lines:[`Isı ${c[0]?'✓':'—'} · nabız ${c[1]?'✓':'—'} · solunum ${c[2]?'✓':'—'} · lökosit ${c[3]?'✓':'—'}`,'Akut pankreatitte kalıcı SIRS (>48 saat) organ yetmezliği ve mortalite ile ilişkilidir.']}},
+ ref:'Bone RC ve ark. Chest 1992;101:1644–55. Mofidi R ve ark. Br J Surg 2006;93:738–44.'});
+
+add({id:'apache',cat:'pancreas',grp:'Akut pankreatit',name:'APACHE II',short:'Yoğun bakım / ağır pankreatit',tags:'apache yoğun bakım icu akut pankreatit mortalite',
+ desc:'Akut fizyoloji ve kronik sağlık değerlendirmesi. Akut pankreatitte ≥8 ağır seyir göstergesidir. İlk 24 saatin en kötü değerlerini girin.',
+ inputs:[sec('Vital bulgular'),f('temp',{l:'Rektal ısı'}),f('map'),f('hr'),f('rr'),
+  sec('Oksijenizasyon ve asit-baz'),{k:'fio2',l:'FiO₂',t:'sel',o:[['lo','<0,5 (PaO₂ kullanılır)'],['hi','≥0,5 (A-aDO₂ kullanılır)']]},{k:'pao2',l:'PaO₂',t:'num',u:'mmHg',show:v=>v.fio2==='lo'},{k:'aa',l:'A-aDO₂',t:'num',u:'mmHg',show:v=>v.fio2==='hi'},{k:'ph',l:'Arteriyel pH',t:'num'},
+  sec('Laboratuvar'),f('na'),f('kal'),f('cr'),{k:'arf',l:'Akut böbrek hasarı (kreatinin puanı ikiye katlanır)',t:'chk'},f('hct'),f('wbc'),f('gcs'),
+  sec('Yaş ve kronik sağlık'),f('age'),{k:'chp',l:'Kronik sağlık durumu',t:'sel',h:'Siroz (biyopsi + portal HT), NYHA IV, ağır KOAH/oksijen bağımlılığı, diyaliz veya immünsüpresyon',o:[[0,'Ağır organ yetmezliği / immünsüpresyon yok'],[2,'Var — elektif postoperatif hasta'],[5,'Var — acil postoperatif veya opere edilmemiş']]}],
+ calc(v){const t=v.temp,tp=t>=41?4:t>=39?3:t>=38.5?1:t>=36?0:t>=34?1:t>=32?2:t>=30?3:4;
+  const m=v.map,mp=m>=160?4:m>=130?3:m>=110?2:m>=70?0:m>=50?2:4;
+  const h=v.hr,hp=h>=180?4:h>=140?3:h>=110?2:h>=70?0:h>=55?2:h>=40?3:4;
+  const r=v.rr,rp=r>=50?4:r>=35?3:r>=25?1:r>=12?0:r>=10?1:r>=6?2:4;
+  let op;if(v.fio2==='hi'){const a=v.aa;op=a>=500?4:a>=350?3:a>=200?2:0}else{const p=v.pao2;op=p>70?0:p>=61?1:p>=55?3:4}
+  const ph=v.ph,pp=ph>=7.7?4:ph>=7.6?3:ph>=7.5?1:ph>=7.33?0:ph>=7.25?2:ph>=7.15?3:4;
+  const n=v.na,np=n>=180?4:n>=160?3:n>=155?2:n>=150?1:n>=130?0:n>=120?2:n>=111?3:4;
+  const k=v.kal,kp=k>=7?4:k>=6?3:k>=5.5?1:k>=3.5?0:k>=3?1:k>=2.5?2:4;
+  const c=v.cr;let cp=c>=3.5?4:c>=2?3:c>=1.5?2:c>=0.6?0:2;if(v.arf)cp*=2;
+  const hc=v.hct,hcp=hc>=60?4:hc>=50?2:hc>=46?1:hc>=30?0:hc>=20?2:4;
+  const w=v.wbc,wp=w>=40?4:w>=20?2:w>=15?1:w>=3?0:w>=1?2:4;
+  const gp=15-clamp(v.gcs,3,15);
+  const ap=v.age<=44?0:v.age<=54?2:v.age<=64?3:v.age<=74?5:6;
+  const aps=tp+mp+hp+rp+op+pp+np+kp+cp+hcp+wp+gp;const s=aps+ap+v.chp;
+  const mort=s<=4?'~%4':s<=9?'~%8':s<=14?'~%15':s<=19?'~%25':s<=24?'~%40':s<=29?'~%55':s<=34?'~%75':'~%85';
+  return {score:s,unit:'puan',title:s>=8?'Ağır akut pankreatit için yüksek risk':'Düşük risk',level:s>=15?'high':s>=8?'mid':'low',bar:{min:0,max:45,val:s,bands:[[7.5,'low'],[14.5,'mid'],[45,'high']]},
+   lines:[`Akut fizyoloji puanı ${aps} + yaş ${ap} + kronik sağlık ${v.chp}`,`Opere edilmemiş hastalarda tahmini hastane mortalitesi (Knaus 1985, kaba): ${mort}`,'Akut pankreatitte APACHE II ≥8 ağır seyir göstergesi.']}},
+ ref:'Knaus WA ve ark. Crit Care Med 1985;13:818–29.'});
+
+add({id:'marshall',cat:'pancreas',grp:'Akut pankreatit',name:'Modifiye Marshall + Revize Atlanta',short:'Organ yetmezliği ve ciddiyet',tags:'marshall atlanta organ yetmezliği akut pankreatit ciddiyet',
+ desc:'Organ yetmezliğinin tanımlanması (herhangi bir sistemde ≥2 puan) ve Revize Atlanta 2012 ciddiyet sınıflaması.',
+ inputs:[sec('Modifiye Marshall'),f('pf'),f('cr'),{k:'cvm',l:'Kardiyovasküler (inotrop desteği olmadan)',t:'sel',sh:1,o:[[0,'SKB >90 mmHg'],[1,'SKB <90, sıvıya yanıtlı'],[2,'SKB <90, sıvıya yanıtsız'],[3,'SKB <90, pH <7,3'],[4,'SKB <90, pH <7,2']]},
+  sec('Revize Atlanta'),{k:'ofd',l:'Organ yetmezliği seyri',t:'sel',o:[['none','Organ yetmezliği yok'],['trans','Geçici (<48 saat)'],['pers','Kalıcı (>48 saat)']]},{k:'loc',l:'Lokal komplikasyon (APFC, ANC, psödokist, WON, gastrik çıkış obstrüksiyonu, splenik/portal ven trombozu, kolon nekrozu)',t:'chk'},{k:'sys',l:'Komorbid hastalıkta alevlenme (KAH, KOAH vb.)',t:'chk'}],
+ calc(v){const m=X.marshall(v);const s=m.r+m.k+m.cv;let sev,lvl;
+  if(v.ofd==='pers'){sev='Ağır akut pankreatit';lvl='high'}else if(v.ofd==='trans'||v.loc||v.sys){sev='Orta-ağır akut pankreatit';lvl='mid'}else{sev='Hafif akut pankreatit';lvl='low'}
+  const lines=[`Marshall: solunum ${m.r} · böbrek ${m.k} · kardiyovasküler ${m.cv} (toplam ${s})`,m.of?'Şu anda organ yetmezliği VAR (herhangi bir sistemde ≥2).':'Şu anda organ yetmezliği yok.'];
+  let warn='';if(m.of&&v.ofd==='none')warn='Marshall skoruna göre organ yetmezliği var; seyir seçimini "geçici" veya "kalıcı" olarak güncelleyin.';
+  return {title:sev,level:lvl,pill:m.of?'Organ yetmezliği +':'Organ yetmezliği −',tiles:[{label:'Solunum',value:m.r,level:m.r>=2?'high':'low'},{label:'Böbrek',value:m.k,level:m.k>=2?'high':'low'},{label:'Kardiyovasküler',value:m.cv,level:m.cv>=2?'high':'low'}],lines,warn,
+   advice:lvl==='high'?['Kalıcı organ yetmezliği: yoğun bakım, mortalite %36–50.']:lvl==='mid'?['Lokal komplikasyonlar için kontrastlı BT (semptom başlangıcından 72–96 saat sonra).']:['Hafif pankreatit: erken oral beslenme; biliyer ise aynı yatışta kolesistektomi.']}},
+ ref:'Banks PA ve ark. Revize Atlanta. Gut 2013;62:102–11. Marshall JC ve ark. Crit Care Med 1995;23:1638–52.'});
+
+add({id:'ctsi',cat:'pancreas',grp:'Görüntüleme',name:'BT Ciddiyet İndeksi (Balthazar)',short:'CTSI',tags:'ctsi balthazar bt nekroz pankreatit',
+ desc:'Kontrastlı BT\'de Balthazar derecesi ve nekroz oranı ile ciddiyet.',
+ inputs:[{k:'g',l:'Balthazar derecesi',t:'sel',o:[[0,'A — Normal pankreas'],[1,'B — Pankreasta fokal/diffüz büyüme'],[2,'C — Peripankreatik inflamasyon'],[3,'D — Tek sıvı koleksiyonu'],[4,'E — ≥2 sıvı koleksiyonu ve/veya gaz']]},{k:'n',l:'Nekroz',t:'sel',o:[[0,'Yok'],[2,'<%30'],[4,'%30–50'],[6,'>%50']]}],
+ calc(v){const s=v.g+v.n;const lvl=s<=3?'low':s<=6?'mid':'high';return {score:s,unit:'/ 10',title:{low:'Hafif (mortalite ~%3)',mid:'Orta (mortalite ~%6)',high:'Ağır (mortalite ~%17)'}[lvl],level:lvl,bar:{min:0,max:10,val:s,bands:[[3.5,'low'],[6.5,'mid'],[10,'high']]}}},
+ ref:'Balthazar EJ ve ark. Radiology 1990;174:331–6.'});
+
+add({id:'mctsi',cat:'pancreas',grp:'Görüntüleme',name:'Modifiye BT Ciddiyet İndeksi',short:'Mortele',tags:'mctsi modifiye bt pankreatit',
+ desc:'Pankreatik inflamasyon, nekroz ve ekstrapankreatik komplikasyonlar ile modifiye CTSI.',
+ inputs:[{k:'i',l:'Pankreatik inflamasyon',t:'sel',o:[[0,'Normal pankreas'],[2,'Pankreas ± peripankreatik yağda inflamasyon'],[4,'Pankreatik/peripankreatik sıvı koleksiyonu veya yağ nekrozu']]},{k:'n',l:'Pankreatik nekroz',t:'sel',o:[[0,'Yok'],[2,'≤%30'],[4,'>%30']]},{k:'e',l:'Ekstrapankreatik komplikasyon (plevral efüzyon, asit, vasküler, parankimal, GİS tutulumu)',t:'chk'}],
+ calc(v){const s=v.i+v.n+(v.e?2:0);const lvl=s<=2?'low':s<=6?'mid':'high';return {score:s,unit:'/ 10',title:{low:'Hafif',mid:'Orta',high:'Ağır'}[lvl]+' pankreatit',level:lvl,bar:{min:0,max:10,val:s,bands:[[2.5,'low'],[6.5,'mid'],[10,'high']]}}},
+ ref:'Mortele KJ ve ark. AJR 2004;183:1261–5.'});
+
+add({id:'haps',cat:'pancreas',grp:'Akut pankreatit',name:'HAPS (zararsız akut pankreatit)',short:'Hafif seyir öngörüsü',tags:'haps harmless akut pankreatit',
+ desc:'Başvuruda zararsız seyir gösterecek (yoğun bakım gerektirmeyecek) akut pankreatitin belirlenmesi.',
+ inputs:[{k:'reb',l:'Rebound veya defans var',t:'chk'},f('hct'),f('sex'),f('cr')],
+ calc(v){const hn=v.sex==='m'?v.hct<43:v.hct<39.6;const ok=!v.reb&&hn&&v.cr<=2;return {title:ok?'Zararsız akut pankreatit (HAPS +)':'HAPS kriterleri karşılanmıyor',level:ok?'low':'mid',pill:ok?'Zararsız seyir öngörülüyor':'Ciddiyet dışlanamaz',lines:['Üç kriterin hepsi: peritonit bulgusu yok, hematokrit normal (E <%43, K <%39,6), kreatinin ≤2 mg/dL','HAPS + : ağır seyir için özgüllük ~%97']}},
+ ref:'Lankisch PG ve ark. Clin Gastroenterol Hepatol 2009;7:702–5.'});
+
+add({id:'kyoto',cat:'pancreas',grp:'Kistik lezyonlar',name:'IPMN — yüksek risk stigmatası / endişe verici bulgular',short:'Kyoto 2024',tags:'ipmn kist fukuoka kyoto pankreas kistik',
+ desc:'İntraduktal papiller müsinöz neoplazide cerrahi ve EUS kararı için uluslararası (Kyoto 2024) kriterler.',
+ inputs:[sec('Yüksek risk stigmatası'),{k:'h1',l:'Baş yerleşimli kist ile ilişkili obstrüktif sarılık',t:'chk'},{k:'h2',l:'Kontrastlanan mural nodül ≥5 mm',t:'chk'},{k:'h3',l:'Ana pankreas kanalı ≥10 mm',t:'chk'},{k:'h4',l:'Şüpheli veya pozitif sitoloji',t:'chk'},
+  sec('Endişe verici bulgular'),{k:'w1',l:'Akut pankreatit',t:'chk'},{k:'w2',l:'Serum CA 19-9 yüksekliği',t:'chk'},{k:'w3',l:'Son 1 yılda yeni başlayan veya kötüleşen diyabet',t:'chk'},{k:'w4',l:'Kist çapı ≥30 mm',t:'chk'},{k:'w5',l:'Kontrastlanan mural nodül <5 mm',t:'chk'},{k:'w6',l:'Kalınlaşmış / kontrastlanan kist duvarı',t:'chk'},{k:'w7',l:'Ana kanal 5–9 mm',t:'chk'},{k:'w8',l:'Ana kanalda ani kalibre değişimi + distal atrofi',t:'chk'},{k:'w9',l:'Lenfadenopati',t:'chk'},{k:'w10',l:'Kist büyüme hızı ≥2,5 mm/yıl',t:'chk'}],
+ calc(v){const h=cnt(v,['h1','h2','h3','h4']),w=cnt(v,['w1','w2','w3','w4','w5','w6','w7','w8','w9','w10']);
+  if(h)return {score:h,unit:'YRS',title:'Yüksek risk stigması mevcut',level:'high',pill:'Cerrahi değerlendirme',advice:['Cerrahi için uygun hastada rezeksiyon önerilir (multidisipliner karar).'],lines:[`Endişe verici bulgu sayısı: ${w}`]};
+  if(w)return {score:w,unit:'EVB',title:'Endişe verici bulgu mevcut',level:'mid',pill:'EUS ± İİA',advice:['EUS (± ince iğne aspirasyon/biyopsi) ile değerlendirme; mural nodül, ana kanal tutulumu veya şüpheli sitoloji varsa cerrahi.','Birden fazla endişe verici bulgu, yüksek dereceli displazi/invaziv kanser riskini artırır.']};
+  return {score:0,unit:'',title:'Yüksek risk stigması / endişe verici bulgu yok',level:'low',pill:'Sürveyans',advice:['Kist boyutuna göre MR/MRKP veya EUS ile sürveyans (kılavuzdaki aralıklarla).']}},
+ ref:'Ohtsuka T ve ark. Kyoto Kılavuzu. Pancreatology 2024;24:255–70. Tanaka M ve ark. Pancreatology 2017;17:738–53.'});
+
+/* =========================================================
+   BAĞIRSAK
+   ========================================================= */
+add({id:'mayouc',cat:'bowel',grp:'Ülseratif kolit',name:'Mayo skoru (tam / parsiyel)',short:'ÜK aktivitesi',tags:'mayo ülseratif kolit uc aktivite',
+ desc:'Ülseratif kolitte klinik ve endoskopik aktivite. Endoskopi seçilmezse parsiyel Mayo hesaplanır.',
+ inputs:[{k:'sf',l:'Dışkılama sıklığı',t:'sel',o:[[0,'Normal'],[1,'Normalden 1–2/gün fazla'],[2,'3–4/gün fazla'],[3,'≥5/gün fazla']]},{k:'rb',l:'Rektal kanama',t:'sel',o:[[0,'Yok'],[1,'Dışkılamaların yarısından azında çizgi şeklinde'],[2,'Çoğunda belirgin kan'],[3,'Yalnızca kan']]},
+  {k:'en',l:'Endoskopik bulgular',t:'sel',opt:1,o:[[0,'0 — Normal / inaktif'],[1,'1 — Hafif: eritem, vasküler patern azalması, hafif frajilite'],[2,'2 — Orta: belirgin eritem, vasküler patern kaybı, frajilite, erozyon'],[3,'3 — Ağır: spontan kanama, ülserasyon']]},{k:'pg',l:'Hekimin global değerlendirmesi',t:'sel',o:[[0,'Normal'],[1,'Hafif'],[2,'Orta'],[3,'Ağır']]}],
+ calc(v){if(v.en!=null){const s=v.sf+v.rb+v.en+v.pg;const rem=s<=2&&Math.max(v.sf,v.rb,v.en,v.pg)<=1;const t=rem?'Remisyon':s<=5?'Hafif aktif':s<=10?'Orta aktif':'Ağır aktif';
+   return {score:s,unit:'/ 12 (tam Mayo)',title:t,level:rem?'low':s<=5?'mid':'high',bar:{min:0,max:12,val:s,bands:[[2.5,'low'],[5.5,'mid'],[12,'high']]},lines:['Remisyon: ≤2 ve hiçbir alt skor >1','Klinik yanıt: başlangıca göre ≥3 puan ve ≥%30 azalma + rektal kanamada ≥1 azalma (veya 0–1)',`Endoskopik remisyon (MES 0–1): ${v.en<=1?'var':'yok'}`]}}
+  const s=v.sf+v.rb+v.pg;const t=s<=1?'Remisyon':s<=4?'Hafif aktif':s<=7?'Orta aktif':'Ağır aktif';
+  return {score:s,unit:'/ 9 (parsiyel Mayo)',title:t,level:s<=1?'low':s<=4?'mid':'high',bar:{min:0,max:9,val:s,bands:[[1.5,'low'],[4.5,'mid'],[9,'high']]},lines:['Parsiyel Mayo: 0–1 remisyon · 2–4 hafif · 5–7 orta · >7 ağır']}},
+ ref:'Schroeder KW ve ark. NEJM 1987;317:1625–9. Lewis JD ve ark. Inflamm Bowel Dis 2008;14:1660–6.'});
+
+add({id:'truelove',cat:'bowel',grp:'Ülseratif kolit',name:'Truelove-Witts',short:'Akut ağır ÜK',tags:'truelove witts akut ağır ülseratif kolit',
+ desc:'Ülseratif kolit atağının ciddiyeti; akut ağır kolit tanımı.',
+ inputs:[{k:'bs',l:'Kanlı dışkı sayısı',t:'num',u:'/gün'},f('temp'),f('hr'),f('hb'),{k:'esr',l:'Sedimentasyon',t:'num',u:'mm/sa',opt:1},f('crp',{opt:1})],
+ calc(v){const sys=[v.temp>37.8,v.hr>90,v.hb<10.5,(v.esr!=null&&v.esr>30)||(v.crp!=null&&v.crp>30)];const n=sys.filter(Boolean).length;let t,l;
+  if(v.bs>=6&&n>=1){t='Akut ağır ülseratif kolit';l='high'}else if(v.bs<4&&n===0){t='Hafif atak';l='low'}else{t='Orta atak';l='mid'}
+  return {title:t,level:l,pill:l==='high'?'Hastaneye yatış':l==='mid'?'Orta':'Hafif',lines:[`Sistemik toksisite bulgusu: ${n} (ateş >37,8 °C, nabız >90, Hb <10,5 g/dL, ESR >30 veya CRP >30 mg/L)`],
+   advice:l==='high'?['Yatış, IV kortikosteroid (metilprednizolon 60 mg/gün veya hidrokortizon 100 mg 4×1).','Dışkı kültürü ve C. difficile toksini, sigmoidoskopi (CMV için biyopsi), VTE profilaksisi.','3. günde Oxford/Travis kriteri ile kurtarma tedavisi (infliksimab/siklosporin) veya kolektomi değerlendirmesi; erken cerrahi konsültasyon.']:[]}},
+ ref:'Truelove SC, Witts LJ. BMJ 1955;2:1041–8. ECCO ÜK Kılavuzu 2022.'});
+
+add({id:'travis',cat:'bowel',grp:'Ülseratif kolit',name:'Oxford (Travis) 3. gün kriteri',short:'IV steroide yanıt',tags:'travis oxford akut ağır kolit steroid kolektomi',
+ desc:'Akut ağır ülseratif kolitte IV steroidin 3. gününde kolektomi riski.',
+ inputs:[{k:'st',l:'Dışkı sayısı (3. gün)',t:'num',u:'/gün'},f('crp',{l:'CRP (3. gün)'})],
+ calc(v){const pos=v.st>8||(v.st>=3&&v.crp>45);return {title:pos?'Kriter pozitif — kolektomi riski ~%85':'Kriter negatif',level:pos?'high':'low',pill:pos?'Kurtarma tedavisi / cerrahi':'Steroide devam',lines:['Pozitif: dışkı >8/gün veya 3–8/gün + CRP >45 mg/L'],advice:pos?['Kurtarma tedavisi (infliksimab veya siklosporin) ya da kolektomi — gastroenteroloji ve kolorektal cerrahi ortak kararı.']:[]}},
+ ref:'Travis SP ve ark. Gut 1996;38:905–10.'});
+
+add({id:'sccai',cat:'bowel',grp:'Ülseratif kolit',name:'SCCAI (Walmsley)',short:'Basit klinik kolit aktivite indeksi',tags:'sccai walmsley ülseratif kolit',
+ desc:'Ülseratif kolitte basit klinik aktivite indeksi.',
+ inputs:[{k:'d',l:'Gündüz dışkılama',t:'sel',o:[[0,'1–3'],[1,'4–6'],[2,'7–9'],[3,'>9']]},{k:'n',l:'Gece dışkılama',t:'sel',o:[[0,'0'],[1,'1–3'],[2,'4–6']]},{k:'u',l:'Sıkışma (urgency)',t:'sel',o:[[0,'Yok'],[1,'Acele'],[2,'Hemen'],[3,'İnkontinans']]},{k:'b',l:'Dışkıda kan',t:'sel',o:[[0,'Yok'],[1,'İz'],[2,'Ara sıra belirgin'],[3,'Genellikle belirgin']]},{k:'w',l:'Genel iyilik',t:'sel',o:[[0,'Çok iyi'],[1,'Normalden biraz kötü'],[2,'Kötü'],[3,'Çok kötü'],[4,'Berbat']]},
+  sec('Kolon dışı bulgular (her biri 1)'),{k:'e1',l:'Artrit / artralji',t:'chk'},{k:'e2',l:'Üveit / episklerit',t:'chk'},{k:'e3',l:'Eritema nodozum',t:'chk'},{k:'e4',l:'Piyoderma gangrenozum',t:'chk'}],
+ calc(v){const s=v.d+v.n+v.u+v.b+v.w+cnt(v,['e1','e2','e3','e4']);return {score:s,unit:'puan',title:s<=2?'Remisyon':s<5?'Hafif aktif':s<=11?'Aktif hastalık':'Ağır aktif',level:s<=2?'low':s<5?'mid':'high',bar:{min:0,max:19,val:s,bands:[[2.5,'low'],[4.5,'mid'],[19,'high']]},lines:['≤2 remisyon · ≥5 aktif hastalık · ≥12 ağır','Klinik anlamlı iyileşme: ≥3 puan azalma']}},
+ ref:'Walmsley RS ve ark. Gut 1998;43:29–32.'});
+
+add({id:'cdai',cat:'bowel',grp:'Crohn hastalığı',name:'CDAI',short:'Crohn aktivite indeksi',tags:'cdai crohn aktivite',
+ desc:'Crohn hastalığı aktivite indeksi (7 günlük günlük kayıt gerektirir).',
+ inputs:[{k:'ls',l:'Son 7 günde toplam sulu/yumuşak dışkı sayısı',t:'num'},{k:'ap',l:'Karın ağrısı (7 günlük toplam, her gün 0–3)',t:'num',u:'0–21'},{k:'wb',l:'Genel iyilik (7 günlük toplam, her gün 0–4)',t:'num',u:'0–28'},
+  sec('Komplikasyonlar (her biri 20 puan)'),{k:'c1',l:'Artrit / artralji',t:'chk'},{k:'c2',l:'İrit / üveit',t:'chk'},{k:'c3',l:'Eritema nodozum, piyoderma gangrenozum veya aftöz stomatit',t:'chk'},{k:'c4',l:'Anal fissür, fistül veya apse',t:'chk'},{k:'c5',l:'Diğer fistül',t:'chk'},{k:'c6',l:'Son haftada ateş >37,8 °C',t:'chk'},
+  sec('Diğer'),{k:'ad',l:'Antidiyareik ilaç (loperamid/opiat) kullanımı',t:'chk'},{k:'ms',l:'Abdominal kitle',t:'sel',o:[[0,'Yok'],[2,'Şüpheli'],[5,'Kesin']]},f('hct'),f('sex'),{k:'wt',l:'Vücut ağırlığı',t:'num',u:'kg'},{k:'sw',l:'Standart (ideal) ağırlık',t:'num',u:'kg'}],
+ calc(v){const comp=cnt(v,['c1','c2','c3','c4','c5','c6']);const hd=(v.sex==='m'?47:42)-v.hct;const wp=Math.max(-10,(1-v.wt/v.sw)*100);
+  const s=2*v.ls+5*v.ap+7*v.wb+20*comp+30*(v.ad?1:0)+10*v.ms+6*hd+wp;const lvl=s<150?'low':s<=220?'mid':'high';
+  return {score:Math.round(s),unit:'puan',title:s<150?'Remisyon':s<=220?'Hafif aktif':s<=450?'Orta–ağır aktif':'Ağır (fulminan)',level:lvl,bar:{min:0,max:600,val:clamp(s,0,600),bands:[[150,'low'],[220,'mid'],[600,'high']]},lines:['<150 remisyon · 150–220 hafif · 220–450 orta · >450 ağır','Yanıt: ≥100 (veya ≥70) puan azalma']}},
+ ref:'Best WR ve ark. Gastroenterology 1976;70:439–44.'});
+
+add({id:'hbi',cat:'bowel',grp:'Crohn hastalığı',name:'Harvey-Bradshaw İndeksi',short:'HBI',tags:'hbi harvey bradshaw crohn',
+ desc:'Crohn hastalığında basitleştirilmiş klinik aktivite indeksi (önceki gün).',
+ inputs:[{k:'wb',l:'Genel iyilik hali',t:'sel',o:[[0,'Çok iyi'],[1,'Biraz kötü'],[2,'Kötü'],[3,'Çok kötü'],[4,'Berbat']]},{k:'ap',l:'Karın ağrısı',t:'sel',o:[[0,'Yok'],[1,'Hafif'],[2,'Orta'],[3,'Şiddetli']]},{k:'ls',l:'Sulu/yumuşak dışkı sayısı (günlük)',t:'num'},{k:'ms',l:'Abdominal kitle',t:'sel',o:[[0,'Yok'],[1,'Şüpheli'],[2,'Kesin'],[3,'Kesin ve hassas']]},
+  sec('Komplikasyonlar (her biri 1)'),{k:'c1',l:'Artralji',t:'chk'},{k:'c2',l:'Üveit',t:'chk'},{k:'c3',l:'Eritema nodozum',t:'chk'},{k:'c4',l:'Aftöz ülser',t:'chk'},{k:'c5',l:'Piyoderma gangrenozum',t:'chk'},{k:'c6',l:'Anal fissür',t:'chk'},{k:'c7',l:'Yeni fistül',t:'chk'},{k:'c8',l:'Apse',t:'chk'}],
+ calc(v){const s=v.wb+v.ap+v.ls+v.ms+cnt(v,['c1','c2','c3','c4','c5','c6','c7','c8']);return {score:s,unit:'puan',title:s<5?'Remisyon':s<=7?'Hafif aktif':s<=16?'Orta aktif':'Ağır aktif',level:s<5?'low':s<=7?'mid':'high',bar:{min:0,max:25,val:Math.min(s,25),bands:[[4.5,'low'],[7.5,'mid'],[25,'high']]},lines:['<5 remisyon · 5–7 hafif · 8–16 orta · >16 ağır','Klinik yanıt: ≥3 puan azalma']}},
+ ref:'Harvey RF, Bradshaw JM. Lancet 1980;1:514.'});
+
+add({id:'alvarado',cat:'bowel',grp:'Akut karın',name:'Alvarado (MANTRELS)',short:'Akut apandisit',tags:'alvarado apandisit akut karın mantrels',
+ desc:'Akut apandisit olasılığı.',
+ inputs:[{k:'m',l:'Sağ alt kadrana göç eden ağrı',t:'chk',p:1},{k:'a',l:'Anoreksi',t:'chk',p:1},{k:'n',l:'Bulantı / kusma',t:'chk',p:1},{k:'t',l:'Sağ alt kadranda hassasiyet',t:'chk',p:2},{k:'r',l:'Rebound',t:'chk',p:1},{k:'e',l:'Ateş ≥37,3 °C',t:'chk',p:1},{k:'l',l:'Lökositoz >10.000/µL',t:'chk',p:2},{k:'s',l:'Sola kayma (nötrofil >%75)',t:'chk',p:1}],
+ calc(v){const s=(v.m?1:0)+(v.a?1:0)+(v.n?1:0)+(v.t?2:0)+(v.r?1:0)+(v.e?1:0)+(v.l?2:0)+(v.s?1:0);const lvl=s<=4?'low':s<=6?'mid':'high';
+  return {score:s,unit:'/ 10',title:s<=4?'Apandisit olası değil':s<=6?'Şüpheli':s<=8?'Olası apandisit':'Çok olası apandisit',level:lvl,bar:{min:0,max:10,val:s,bands:[[4.5,'low'],[6.5,'mid'],[10,'high']]},advice:s<=4?['Taburculuk / ayaktan izlem düşünülebilir (klinik değerlendirme ile).']:s<=6?['Görüntüleme (USG; gerekirse BT) ve seri muayene.']:['Cerrahi konsültasyon; tanı belirsizse görüntüleme.']}},
+ ref:'Alvarado A. Ann Emerg Med 1986;15:557–64. WSES Jerusalem Kılavuzu 2020.'});
+
+add({id:'air',cat:'bowel',grp:'Akut karın',name:'AIR skoru',short:'Appendicitis Inflammatory Response',tags:'air apandisit inflamatuvar yanıt',
+ desc:'Akut apandisitte inflamatuvar yanıt skoru (WSES tarafından önerilir).',
+ inputs:[{k:'v',l:'Kusma',t:'chk',p:1},{k:'p',l:'Sağ iliak fossada ağrı',t:'chk',p:1},{k:'r',l:'Rebound / defans',t:'sel',o:[[0,'Yok'],[1,'Hafif'],[2,'Orta'],[3,'Belirgin']]},{k:'t',l:'Ateş ≥38,5 °C',t:'chk',p:1},{k:'n',l:'Nötrofil oranı',t:'sel',o:[[0,'<%70'],[1,'%70–84'],[2,'≥%85']]},{k:'w',l:'Lökosit',t:'sel',o:[[0,'<10.000'],[1,'10.000–14.900'],[2,'≥15.000']]},{k:'c',l:'CRP',t:'sel',o:[[0,'<10 mg/L'],[1,'10–49 mg/L'],[2,'≥50 mg/L']]}],
+ calc(v){const s=(v.v?1:0)+(v.p?1:0)+v.r+(v.t?1:0)+v.n+v.w+v.c;const lvl=s<=4?'low':s<=8?'mid':'high';
+  return {score:s,unit:'/ 12',title:{low:'Düşük olasılık',mid:'Belirsiz',high:'Yüksek olasılık'}[lvl],level:lvl,bar:{min:0,max:12,val:s,bands:[[4.5,'low'],[8.5,'mid'],[12,'high']]},advice:{low:['Ayaktan izlem (semptomlar değişmezse).'],mid:['Aktif gözlem, görüntüleme (USG/BT) ve tekrar skorlama.'],high:['Cerrahi eksplorasyon önerilir.']}[lvl]}},
+ ref:'Andersson M, Andersson RE. World J Surg 2008;32:1843–9.'});
+
+add({id:'hinchey',cat:'bowel',grp:'Akut karın',name:'Modifiye Hinchey sınıflaması',short:'Akut divertikülit',tags:'hinchey divertikülit perforasyon',
+ desc:'Komplike akut divertikülitin BT/ameliyat bulgularına göre sınıflaması ve tedavi yaklaşımı.',
+ inputs:[{k:'s',l:'Evre',t:'sel',o:[['0','0 — Hafif klinik divertikülit'],['Ia','Ia — Sınırlı perikolik inflamasyon / flegmon'],['Ib','Ib — Perikolik veya mezokolik apse'],['II','II — Pelvik, uzak intraabdominal veya retroperitoneal apse'],['III','III — Jeneralize pürülan peritonit'],['IV','IV — Fekal peritonit']]},{k:'abs',l:'Apse çapı',t:'num',u:'cm',opt:1,show:v=>v.s==='Ib'||v.s==='II'}],
+ calc(v){const A={'0':['Komplike olmayan','Immünkompetan hastada seçilmiş olgularda antibiyotiksiz ayaktan izlem; diyet ve analjezi.','low'],Ia:['Komplike olmayan / flegmon','Antibiyotik (seçilmiş hastada antibiyotiksiz izlem), ayaktan veya yatarak.','low'],Ib:['Komplike — perikolik apse','<3–4 cm: IV antibiyotik; ≥4 cm: perkütan drenaj + antibiyotik.','mid'],II:['Komplike — uzak apse','Perkütan drenaj + IV antibiyotik; başarısızlıkta cerrahi.','mid'],III:['Pürülan peritonit','Acil cerrahi: stabil hastada primer anastomozlu rezeksiyon ± saptırıcı ileostomi; instabil/komorbid hastada Hartmann. Seçilmiş olguda laparoskopik lavaj.','high'],IV:['Fekal peritonit','Acil cerrahi: Hartmann prosedürü (veya hasar kontrol cerrahisi).','high']}[v.s];
+  const adv=[A[1]];if(v.abs!=null)adv.push(v.abs>=4?'Apse ≥4 cm: perkütan drenaj önerilir.':'Apse <4 cm: antibiyotik ile tedavi denenebilir.');
+  return {score:v.s,unit:'Hinchey',title:A[0],level:A[2],advice:adv}},
+ ref:'Wasvary H ve ark. Am Surg 1999;65:632–5. WSES Divertikülit Kılavuzu 2020.'});
+
+add({id:'cdiff',cat:'bowel',grp:'Enfeksiyon',name:'C. difficile enfeksiyonu ciddiyeti',short:'IDSA/SHEA',tags:'clostridioides difficile cdi kolit fidaksomisin',
+ desc:'Clostridioides difficile enfeksiyonunun ciddiyet sınıflaması ve tedavi.',
+ inputs:[f('wbc'),f('cr'),{k:'ful',l:'Hipotansiyon/şok, ileus veya toksik megakolon',t:'chk'},{k:'rec',l:'Rekürrens (son 8 hafta içinde)',t:'chk'}],
+ calc(v){let t,l,adv;if(v.ful){t='Fulminan CDI';l='high';adv=['Oral vankomisin 500 mg 4×1 (ileus varsa rektal vankomisin) + IV metronidazol 500 mg 3×1.','Acil cerrahi konsültasyon (subtotal kolektomi / saptırıcı loop ileostomi + kolonik lavaj).']}
+  else if(v.wbc>=15||v.cr>1.5){t='Ağır CDI';l='mid';adv=['Fidaksomisin 200 mg 2×1, 10 gün (tercih) veya oral vankomisin 125 mg 4×1, 10 gün.']}
+  else{t='Ağır olmayan CDI';l='low';adv=['Fidaksomisin 200 mg 2×1, 10 gün (tercih) veya oral vankomisin 125 mg 4×1, 10 gün; alternatif metronidazol 500 mg 3×1 (yalnız ağır olmayan, diğerleri yoksa).']}
+  if(v.rec)adv.push('Rekürrens: fidaksomisin (standart veya uzatılmış) veya vankomisin azaltarak/pulse; bezlotoksumab eklenebilir; ≥2 rekürrenste fekal mikrobiyota transplantasyonu.');
+  adv.push('Mümkünse tetikleyici antibiyotiği kesin; temas izolasyonu.');
+  return {title:t,level:l,pill:t,lines:['Ağır: lökosit ≥15.000/µL veya kreatinin >1,5 mg/dL'],advice:adv}},
+ ref:'McDonald LC ve ark. Clin Infect Dis 2018;66:e1–48. Johnson S ve ark. IDSA/SHEA Odaklı Güncelleme 2021.'});
+
+add({id:'rome4',cat:'bowel',grp:'Fonksiyonel',name:'Roma IV — İrritabl barsak sendromu',short:'İBS tanı kriterleri',tags:'roma rome ibs irritabl barsak fonksiyonel',
+ desc:'İrritabl barsak sendromu için Roma IV tanı kriterleri ve alarm bulguları.',
+ inputs:[{k:'pain',l:'Son 3 ayda haftada ortalama ≥1 gün tekrarlayan karın ağrısı',t:'chk'},sec('Ağrıya eşlik eden (en az 2)'),{k:'c1',l:'Dışkılama ile ilişkili',t:'chk'},{k:'c2',l:'Dışkılama sıklığında değişiklik ile ilişkili',t:'chk'},{k:'c3',l:'Dışkı şeklinde (görünüm) değişiklik ile ilişkili',t:'chk'},{k:'dur',l:'Semptomlar tanıdan ≥6 ay önce başlamış',t:'chk'},
+  sec('Alarm bulguları'),{k:'r1',l:'≥50 yaşında yeni başlangıç',t:'chk'},{k:'r2',l:'Rektal kanama / anemi',t:'chk'},{k:'r3',l:'İstemsiz kilo kaybı',t:'chk'},{k:'r4',l:'Gece uykudan uyandıran semptom',t:'chk'},{k:'r5',l:'Ailede kolorektal kanser, İBH veya çölyak',t:'chk'},{k:'r6',l:'Ateş, abdominal kitle',t:'chk'}],
+ calc(v){const a=cnt(v,['c1','c2','c3']);const ok=v.pain&&a>=2&&v.dur;const red=cnt(v,['r1','r2','r3','r4','r5','r6']);
+  return {title:ok?'Roma IV İBS kriterleri karşılanıyor':'İBS kriterleri karşılanmıyor',level:red?'high':ok?'low':'info',pill:red?'Alarm bulgusu var':ok?'Pozitif tanı':'—',lines:[`Eşlik eden özellik: ${a}/3`,'Alt tip (Bristol dışkı formuna göre): İBS-K, İBS-D, İBS-M, İBS-U'],
+   warn:red?'Alarm bulgusu mevcut: kolonoskopi dahil organik hastalık araştırması önerilir.':'',advice:ok&&!red?['Minimal testler: tam kan sayımı, CRP, çölyak serolojisi (tTG-IgA); ishal baskınsa fekal kalprotektin.']:[]}},
+ ref:'Lacy BE ve ark. Gastroenterology 2016;150:1393–407.'});
+
+})();
+
+/* ================= GastroSkor — skor tanımları (3/3): Endoskopi, Cerrahi ================= */
+(function(){
+'use strict';
+const {ln,exp,sqrt,clamp,fx,pct,logistic,sum}=window.GS_H;const {F,f,U,sec,note}=window.GS_F;const X=window.GS_X;const C=window.GS_CALCS;const add=o=>C.push(o);
+const cnt=(v,keys)=>keys.filter(k=>v[k]).length;
+const cls=(id,o)=>add(Object.assign({cat:'endo',inputs:[{k:'c',l:o.label||'Sınıf',t:'sel',o:o.opts.map(x=>[x[0],x[1],x[2]])}],calc(v){const x=o.opts.find(y=>y[0]===v.c);return {score:x[3]||v.c,unit:o.unit||'',title:x[4]||x[1],level:x[5]||'info',pill:x[6]||false,advice:x[7]?[].concat(x[7]):[],lines:x[8]?[].concat(x[8]):[]}}},o.def,{id}));
+
+/* =========================================================
+   ENDOSKOPİK
+   ========================================================= */
+cls('forrest',{def:{grp:'GİS kanama',name:'Forrest sınıflaması',short:'Peptik ülser kanaması',tags:'forrest peptik ülser kanama damgası srh',desc:'Peptik ülserde endoskopik kanama damgaları; tekrar kanama riski ve endoskopik tedavi endikasyonu.',ref:'Forrest JA ve ark. Lancet 1974;2:394–7. Gralnek IM ve ark. ESGE Kılavuzu 2021.'},label:'Endoskopik görünüm',opts:[
+ ['Ia','Ia — Fışkırır tarzda aktif kanama','','Ia','Aktif arteriyel kanama','high','Tekrar kanama ~%55 (tedavisiz)',['Endoskopik tedavi: adrenalin + ikinci yöntem (termal / klip) veya OTSC/hemostatik toz.','Endoskopi sonrası yüksek doz PPI 72 saat (bolus + infüzyon veya aralıklı yüksek doz).']],
+ ['Ib','Ib — Sızıntı tarzında aktif kanama','','Ib','Aktif sızıntı','high','Tekrar kanama ~%55',['Endoskopik tedavi (kombine) ve 72 saat yüksek doz PPI.']],
+ ['IIa','IIa — Görünür damar (kanamayan)','','IIa','Görünür damar','high','Tekrar kanama ~%43',['Endoskopik tedavi (termal veya mekanik ± adrenalin) ve 72 saat yüksek doz PPI.']],
+ ['IIb','IIb — Yapışık pıhtı','','IIb','Yapışık pıhtı','mid','Tekrar kanama ~%22',['Pıhtının kaldırılması ve altındaki lezyona göre tedavi düşünülebilir; yüksek doz PPI.']],
+ ['IIc','IIc — Düz pigmente nokta','','IIc','Düz pigmente nokta','low','Tekrar kanama ~%10',['Endoskopik tedavi gerekmez; oral PPI.']],
+ ['III','III — Temiz zeminli ülser','','III','Temiz zemin','low','Tekrar kanama ~%5',['Endoskopik tedavi gerekmez; erken oral beslenme, uygun hastada erken taburculuk.']]],unit:'Forrest'});
+
+cls('la',{def:{grp:'Özofagus',name:'Los Angeles özofajit sınıflaması',short:'Erozif özofajit',tags:'los angeles la özofajit reflü gerd lyon',desc:'Erozif özofajitin endoskopik derecelendirmesi (Lyon 2.0 yorumu ile).',ref:'Lundell LR ve ark. Gut 1999;45:172–80. Gyawali CP ve ark. Lyon Konsensüsü 2.0. Gut 2024;73:361–71.'},label:'Mukozal kırıklar',opts:[
+ ['A','A — ≥1 mukozal kırık, her biri ≤5 mm, kıvrım tepeleri arasında devamlı değil','','LA-A','Hafif özofajit','low','GÖRH için sınırda kanıt',['Lyon 2.0: LA-A tek başına kesin GÖRH kanıtı değildir; semptom yoksa normal bulgu olabilir.']],
+ ['B','B — ≥1 kırık >5 mm, kıvrım tepeleri arasında devamlı değil','','LA-B','Orta özofajit','mid','Kesin GÖRH kanıtı',['PPI tedavisi; Lyon 2.0\'a göre LA-B kesin GÖRH kanıtıdır.']],
+ ['C','C — ≥2 kıvrım arasında devamlı, çevrenin <%75\'i','','LA-C','Ağır özofajit','high','Kesin GÖRH kanıtı',['PPI (8 hafta) sonrası Barrett dışlamak için kontrol endoskopi.']],
+ ['D','D — Çevrenin ≥%75\'i','','LA-D','Çok ağır özofajit','high','Kesin GÖRH kanıtı',['PPI (8 hafta) sonrası kontrol endoskopi (Barrett, striktür).']]],unit:''});
+
+add({id:'prague',cat:'endo',grp:'Özofagus',name:'Prag C&M (Barrett özofagusu)',short:'Barrett uzunluğu ve sürveyans',tags:'prag prague barrett c m sürveyans',
+ desc:'Barrett özofagusunun çevresel (C) ve maksimum (M) uzunluğu; ESGE 2023 sürveyans aralıkları (displazi yoksa).',
+ inputs:[{k:'c',l:'C — çevresel uzunluk',t:'num',u:'cm'},{k:'m',l:'M — maksimum uzunluk',t:'num',u:'cm'},{k:'dys',l:'Histoloji',t:'sel',o:[['nd','Displazi yok'],['ind','Displazi açısından belirsiz'],['lgd','Düşük dereceli displazi'],['hgd','Yüksek dereceli displazi / intramukozal kanser']]}],
+ calc(v){const lab=`C${fx(v.c,0)}M${fx(v.m,0)}`;let adv=[],l='low';
+  if(v.dys==='nd'){if(v.m<1)adv=['M <1 cm (düzensiz Z çizgisi): sürveyans önerilmez.'];else if(v.m<3)adv=['M 1–<3 cm: 5 yılda bir sürveyans.'];else if(v.m<10)adv=['M 3–<10 cm: 3 yılda bir sürveyans.'];else{adv=['M ≥10 cm: Barrett uzman merkezine yönlendirme.'];l='mid'}}
+  else if(v.dys==='ind'){adv=['PPI optimizasyonu sonrası 6 ay içinde tekrar endoskopi ve biyopsi.'];l='mid'}
+  else if(v.dys==='lgd'){adv=['Uzman gastrointestinal patolog onayı; doğrulanırsa endoskopik eradikasyon tedavisi (RFA) veya 6 ayda bir sürveyans.'];l='mid'}
+  else{adv=['Görünür lezyonun endoskopik rezeksiyonu (EMR/ESD) + kalan Barrett\'in ablasyonu, uzman merkezde.'];l='high'}
+  return {score:lab,title:v.m>=3?'Uzun segment Barrett':'Kısa segment Barrett',level:l,pill:false,advice:adv,lines:['Seattle protokolü: her 2 cm\'de 4 kadran biyopsi + görünür lezyonlardan hedefli biyopsi.']}},
+ ref:'Sharma P ve ark. Gastroenterology 2006;131:1392–9. Weusten BLAM ve ark. ESGE Barrett Kılavuzu 2023.'});
+
+add({id:'varices',cat:'endo',grp:'Özofagus',name:'Özofagus ve mide varisleri',short:'Boyut, kırmızı işaret, Sarin',tags:'varis özofagus mide sarin gov igv evl karvedilol',
+ desc:'Varis büyüklüğü ve yüksek riskli varis tanımı (Baveno VII), gastrik varislerde Sarin sınıflaması.',
+ inputs:[{k:'sz',l:'Özofagus varisi',t:'sel',o:[['0','Yok'],['s','Küçük (<5 mm, insüflasyonla düzleşen)'],['l','Büyük (>5 mm)']]},{k:'red',l:'Kırmızı işaretler (red wale, kiraz kırmızısı nokta)',t:'chk'},{k:'chc',l:'Child-Pugh C',t:'chk'},{k:'g',l:'Gastrik varis (Sarin)',t:'sel',opt:1,o:[['GOV1','GOV1 — Küçük kurvatur boyunca uzanan'],['GOV2','GOV2 — Büyük kurvatur / fundusa uzanan'],['IGV1','IGV1 — İzole fundal'],['IGV2','IGV2 — Mide gövdesi, antrum, pilor']]}],
+ calc(v){const hr=v.sz==='l'||(v.sz==='s'&&(v.red||v.chc));const adv=[];
+  if(v.sz==='0')adv.push('Varis yok: CSPH varsa NSBB (karvedilol) dekompansasyon riskini azaltır.');
+  else if(hr)adv.push('Yüksek riskli varis: primer profilakside NSBB (karvedilol 6,25–12,5 mg/gün) veya NSBB tolere edilemiyorsa EVL.');
+  else adv.push('Küçük, düşük riskli varis: CSPH göstergesidir; NSBB (karvedilol) ile dekompansasyon önlenmesi.');
+  if(v.g){adv.push({GOV1:'GOV1: özofagus varisi gibi yönetilir (EVL veya siyanoakrilat).',GOV2:'GOV2: siyanoakrilat enjeksiyonu; tekrar kanamada TIPS/BRTO.',IGV1:'IGV1: siyanoakrilat; splenik ven trombozu açısından değerlendirin; TIPS/BRTO.',IGV2:'IGV2: nadir; splenik ven trombozu ve ektopik varis açısından değerlendirin.'}[v.g])}
+  return {title:v.sz==='0'?'Özofagus varisi yok':hr?'Yüksek riskli varis':'Düşük riskli varis',level:v.sz==='0'?'low':hr?'high':'mid',advice:adv}},
+ ref:'de Franchis R ve ark. Baveno VII. J Hepatol 2022;76:959–74. Sarin SK ve ark. Hepatology 1992;16:1343–9.'});
+
+cls('zargar',{def:{grp:'Özofagus',name:'Zargar sınıflaması',short:'Koroziv madde yaralanması',tags:'zargar koroziv kostik yanık',desc:'Koroziv madde alımı sonrası endoskopik mukozal hasar derecesi.',ref:'Zargar SA ve ark. Gastrointest Endosc 1991;37:165–9.'},label:'Endoskopik derece',opts:[
+ ['0','0 — Normal mukoza','','0','Hasar yok','low','',['Oral beslenmeye başlanabilir, taburculuk.']],
+ ['1','1 — Ödem ve hiperemi','','1','Yüzeyel hasar','low','',['Oral beslenme; kısa izlem.']],
+ ['2a','2a — Frajilite, hemoraji, erozyon, eksuda, yüzeyel ülser','','2a','Orta hasar','mid','',['Gözlem; striktür riski düşük-orta.']],
+ ['2b','2b — 2a + derin veya çevresel ülser','','2b','Derin ülser','high','Striktür riski yüksek',['Yatış, nazogastrik/enteral beslenme; striktür açısından izlem (~%70–100).']],
+ ['3a','3a — Küçük dağınık nekroz alanları','','3a','Nekroz','high','',['Yoğun izlem; perforasyon ve striktür açısından takip.']],
+ ['3b','3b — Yaygın nekroz','','3b','Yaygın nekroz','high','Mortalite yüksek',['Cerrahi konsültasyon; perforasyon riski.']],
+ ['4','4 — Perforasyon','','4','Perforasyon','high','',['Acil cerrahi.']]],unit:'Zargar'});
+
+cls('hill',{def:{grp:'Özofagus',name:'Hill sınıflaması',short:'Gastroözofageal flep valv',tags:'hill flep valv hiatal herni reflü',desc:'Retrofleksiyonda gastroözofageal bileşkenin flep valv görünümü.',ref:'Hill LD ve ark. Gastrointest Endosc 1996;44:541–7.'},label:'Retrofleksiyon görünümü',opts:[
+ ['I','Derece I — Skop etrafında sıkıca saran belirgin doku katlantısı','','I','Normal flep valv','low'],
+ ['II','Derece II — Katlantı var, solunumla açılıp kapanıyor','','II','Normal–hafif bozulma','low'],
+ ['III','Derece III — Katlantı belirgin değil, hiatus genişlemiş','','III','Bozulmuş flep valv','mid','',['Reflü ile ilişkili; hiatal herni değerlendirmesi.']],
+ ['IV','Derece IV — Katlantı yok, açık hiatus, hiatal herni','','IV','Hiatal herni','high','',['Anlamlı reflü ile ilişkili; antireflü cerrahi adaylığı değerlendirilebilir.']]],unit:'Hill'});
+
+cls('paris',{def:{grp:'Polip / erken kanser',name:'Paris sınıflaması',short:'Yüzeyel neoplastik lezyon',tags:'paris yüzeyel lezyon polip 0-iia 0-iic morfoloji',desc:'Yüzeyel (tip 0) neoplastik lezyonların makroskopik sınıflaması.',ref:'Paris Workshop. Gastrointest Endosc 2003;58(6 Suppl):S3–43.'},label:'Morfoloji',opts:[
+ ['0-Ip','0-Ip — Saplı','','0-Ip','Polipoid, saplı','low','',['Sap tabanından snare polipektomi (≥10 mm sap ise profilaktik klip/endoloop).']],
+ ['0-Isp','0-Isp — Yarı saplı','','0-Isp','Polipoid, yarı saplı','low'],
+ ['0-Is','0-Is — Sapsız','','0-Is','Polipoid, sapsız','mid','',['Boyuta göre soğuk/sıcak snare, EMR veya ESD.']],
+ ['0-IIa','0-IIa — Hafif kabarık','','0-IIa','Non-polipoid, kabarık','low','',['Yayılan lezyon (LST) ise granüler/non-granüler alt tipini belirleyin.']],
+ ['0-IIb','0-IIb — Düz','','0-IIb','Non-polipoid, düz','mid'],
+ ['0-IIc','0-IIc — Hafif çökük','','0-IIc','Non-polipoid, çökük','high','Submukozal invazyon riski yüksek',['Çökük komponent submukozal invazyon riskini artırır; NICE/JNET değerlendirmesi ve en bloc rezeksiyon (ESD) düşünün.']],
+ ['0-IIa+IIc','0-IIa+IIc — Kabarık + çökük','','0-IIa+IIc','Mikst','high','SM invazyon riski yüksek',['En bloc rezeksiyon (ESD) veya cerrahi; magnifikasyon ile invazyon derinliği değerlendirmesi.']],
+ ['0-III','0-III — Ekskave (ülsere)','','0-III','Ekskave','high','',['Genellikle derin invazyon; biyopsi ve evreleme.']]],unit:''});
+
+cls('nice',{def:{grp:'Polip / erken kanser',name:'NICE sınıflaması',short:'NBI ile kolorektal polip',tags:'nice nbi polip adenom hiperplastik',desc:'Dar bant görüntüleme (NBI) ile magnifikasyonsuz kolorektal polip tahmini.',ref:'Hewett DG ve ark. Gastroenterology 2012;143:599–607. Hayashi N ve ark. GIE 2013;78:625–32.'},label:'NBI bulguları',opts:[
+ ['1','Tip 1 — Arka planla aynı/açık renk, damar yok/izole lacy damar, homojen koyu/beyaz noktalar','','1','Hiperplastik / SSL olası','low','',['Rektosigmoidde ≤5 mm hiperplastik görünümlü polipler yerinde bırakılabilir (resect & discard / diagnose & leave stratejileri).']],
+ ['2','Tip 2 — Kahverengi, beyaz yapıları çevreleyen kahverengi damarlar, oval/tübüler/dallanan beyaz yapılar','','2','Adenom (intramukozal veya yüzeyel SM kanser dahil)','mid','',['Endoskopik rezeksiyon (soğuk snare / EMR).']],
+ ['3','Tip 3 — Koyu kahverengi, damarların kesintili/kaybolduğu alanlar, amorf/yok yüzey paterni','','3','Derin submukozal invaziv kanser','high','',['Biyopsi, tatuaj ve cerrahi rezeksiyon için yönlendirme.']]],unit:'NICE'});
+
+cls('jnet',{def:{grp:'Polip / erken kanser',name:'JNET sınıflaması',short:'Magnifiye NBI',tags:'jnet nbi magnifikasyon polip',desc:'Magnifiye NBI ile kolorektal lezyonların Japon NBI uzman ekibi sınıflaması.',ref:'Sano Y ve ark. Dig Endosc 2016;28:526–33.'},label:'JNET tipi',opts:[
+ ['1','Tip 1 — Görünmeyen damar paterni; düzenli koyu/beyaz noktalar','','1','Hiperplastik polip / SSL','low'],
+ ['2A','Tip 2A — Düzenli kalibre ve dağılımlı damarlar; düzenli yüzey','','2A','Düşük dereceli intramukozal neoplazi','low','',['Endoskopik rezeksiyon (soğuk snare / EMR).']],
+ ['2B','Tip 2B — Değişken kalibre, düzensiz dağılım; düzensiz/belirsiz yüzey','','2B','Yüksek dereceli displazi / yüzeyel SM invaziv kanser','mid','',['En bloc rezeksiyon (EMR ≤20 mm veya ESD); pit pattern (kristal viyole) ile ek değerlendirme.']],
+ ['3','Tip 3 — Gevşek damar alanları, kalın damar kesintileri; amorf yüzey','','3','Derin SM invaziv kanser','high','',['Cerrahi rezeksiyon.']]],unit:'JNET'});
+
+add({id:'bbps',cat:'endo',grp:'Kolonoskopi',name:'Boston Barsak Hazırlık Skalası',short:'BBPS',tags:'boston bbps barsak hazırlığı temizlik',
+ desc:'Yıkama/aspirasyon sonrası kolonun üç segmentinde temizlik değerlendirmesi.',
+ inputs:['Sağ kolon','Transvers kolon','Sol kolon (rektum dahil)'].map((n,i)=>({k:'s'+i,l:n,t:'sel',o:[[0,'0 — Katı dışkı, mukoza görülmüyor'],[1,'1 — Mukozanın bir kısmı görülüyor'],[2,'2 — Küçük artık, mukoza iyi görülüyor'],[3,'3 — Tüm mukoza iyi görülüyor']]})),
+ calc(v){const s=v.s0+v.s1+v.s2;const ok=s>=6&&Math.min(v.s0,v.s1,v.s2)>=2;return {score:s,unit:'/ 9',title:ok?'Yeterli barsak hazırlığı':'Yetersiz barsak hazırlığı',level:ok?'low':'high',pill:ok?'Yeterli':'Yetersiz',bar:{min:0,max:9,val:s,bands:[[5.5,'high'],[9,'low']]},lines:[`Segmentler: sağ ${v.s0} · transvers ${v.s1} · sol ${v.s2}`,'Yeterli: toplam ≥6 ve her segment ≥2'],advice:ok?['Polip saptanmadıysa tarama aralığı standart (risk grubuna göre).']:['Yetersiz hazırlıkta 1 yıl içinde (tercihen) tekrar kolonoskopi; hazırlık rejimini güçlendirin (bölünmüş doz, ek laksatif).']}},
+ ref:'Lai EJ ve ark. Gastrointest Endosc 2009;69:620–5. ESGE Barsak Hazırlığı Kılavuzu 2019.'});
+
+const segs=['İleum','Sağ kolon','Transvers kolon','Sol kolon','Rektum'];
+add({id:'sescd',cat:'endo',grp:'İnflamatuvar barsak hastalığı',name:'SES-CD',short:'Crohn basit endoskopik skor',tags:'ses-cd crohn endoskopik aktivite',
+ desc:'Crohn hastalığında beş segmentte ülser boyutu, ülsere yüzey, etkilenen yüzey ve daralma.',
+ inputs:[{k:'g',t:'grid',l:'Segment puanları',rows:segs,cols:[{l:'Ülser boyutu',o:[[0,'0 yok'],[1,'1 aft (0,1–0,5 cm)'],[2,'2 büyük (0,5–2 cm)'],[3,'3 çok büyük (>2 cm)']]},{l:'Ülsere yüzey',o:[[0,'0 yok'],[1,'1 <%10'],[2,'2 %10–30'],[3,'3 >%30']]},{l:'Etkilenen yüzey',o:[[0,'0 yok'],[1,'1 <%50'],[2,'2 %50–75'],[3,'3 >%75']]},{l:'Daralma',o:[[0,'0 yok'],[1,'1 tek, geçilebilir'],[2,'2 çoklu, geçilebilir'],[3,'3 geçilemez']]}]}],
+ calc(v){let s=0;const per=segs.map((n,ri)=>{let t=0;for(let ci=0;ci<4;ci++)t+=+v[`g_${ri}_${ci}`]||0;s+=t;return t});const lvl=s<=2?'low':s<=6?'mid':'high';
+  return {score:s,unit:'puan',title:s<=2?'Endoskopik remisyon':s<=6?'Hafif aktif':s<=15?'Orta aktif':'Ağır aktif',level:lvl,bar:{min:0,max:30,val:Math.min(s,30),bands:[[2.5,'low'],[6.5,'mid'],[30,'high']]},lines:[`Segment toplamları: ${segs.map((n,i)=>n+' '+per[i]).join(' · ')}`,'0–2 remisyon · 3–6 hafif · 7–15 orta · >15 ağır','Endoskopik yanıt: başlangıca göre ≥%50 azalma']}},
+ ref:'Daperno M ve ark. Gastrointest Endosc 2004;60:505–12.'});
+
+add({id:'uceis',cat:'endo',grp:'İnflamatuvar barsak hastalığı',name:'UCEIS',short:'ÜK endoskopik şiddet indeksi',tags:'uceis ülseratif kolit endoskopik',
+ desc:'Ülseratif kolitte en ağır tutulan alana göre endoskopik şiddet.',
+ inputs:[{k:'vp',l:'Vasküler patern',t:'sel',o:[[0,'0 — Normal'],[1,'1 — Yamalı kayıp'],[2,'2 — Tamamen kaybolmuş']]},{k:'bl',l:'Kanama',t:'sel',o:[[0,'0 — Yok'],[1,'1 — Mukozal (yüzeyde pıhtı, yıkanabilir)'],[2,'2 — Lümende hafif'],[3,'3 — Lümende orta–ağır']]},{k:'er',l:'Erozyon ve ülser',t:'sel',o:[[0,'0 — Yok'],[1,'1 — Erozyon (≤5 mm)'],[2,'2 — Yüzeyel ülser'],[3,'3 — Derin ülser']]}],
+ calc(v){const s=v.vp+v.bl+v.er;return {score:s,unit:'/ 8',title:s<=1?'Endoskopik remisyon':s<=4?'Hafif':s<=6?'Orta':'Ağır',level:s<=1?'low':s<=4?'mid':'high',bar:{min:0,max:8,val:s,bands:[[1.5,'low'],[4.5,'mid'],[8,'high']]}}},
+ ref:'Travis SP ve ark. Gut 2012;61:535–42.'});
+
+cls('mes',{def:{grp:'İnflamatuvar barsak hastalığı',name:'Mayo endoskopik alt skoru',short:'MES',tags:'mayo endoskopik mes ülseratif kolit',desc:'Ülseratif kolitte Mayo endoskopik alt skoru.',ref:'Schroeder KW ve ark. NEJM 1987;317:1625–9.'},label:'Endoskopik görünüm',opts:[
+ [0,'0 — Normal veya inaktif hastalık','','0','Endoskopik remisyon (mukozal iyileşme)','low'],
+ [1,'1 — Hafif: eritem, vasküler patern azalması, hafif frajilite','','1','Hafif aktif','low','',['MES 1 de çoğu çalışmada endoskopik iyileşme kabul edilir; MES 0 daha iyi uzun dönem sonuçla ilişkili.']],
+ [2,'2 — Orta: belirgin eritem, vasküler patern kaybı, frajilite, erozyon','','2','Orta aktif','mid'],
+ [3,'3 — Ağır: spontan kanama, ülserasyon','','3','Ağır aktif','high']],unit:'MES'});
+
+cls('rutgeerts',{def:{grp:'İnflamatuvar barsak hastalığı',name:'Rutgeerts skoru',short:'Postoperatif Crohn rekürrensi',tags:'rutgeerts crohn postoperatif rekürrens ileokolik',desc:'İleokolik rezeksiyon sonrası neoterminal ileumda endoskopik rekürrens (6–12. ay kolonoskopi).',ref:'Rutgeerts P ve ark. Gastroenterology 1990;99:956–63.'},label:'Neoterminal ileum',opts:[
+ ['i0','i0 — Lezyon yok','','i0','Rekürrens yok','low'],
+ ['i1','i1 — ≤5 aftöz lezyon','','i1','Minimal lezyon','low','',['Tedavi değişikliği genellikle gerekmez; izlem.']],
+ ['i2','i2 — >5 aft (arada normal mukoza) veya daha büyük lezyonlar ya da anastomoza sınırlı lezyonlar','','i2','Endoskopik rekürrens','mid','',['Tedavi yükseltilmesi (tiopürin/anti-TNF) düşünülmeli; modifiye i2a/i2b ayrımı prognoz için yararlı.']],
+ ['i3','i3 — Yaygın aftöz ileit ve diffüz inflamatuvar mukoza','','i3','Ağır rekürrens','high','',['Tedavi yükseltilmesi (biyolojik tedavi).']],
+ ['i4','i4 — Büyük ülserler, nodülarite ve/veya daralma ile diffüz inflamasyon','','i4','Çok ağır rekürrens','high','',['Biyolojik tedavi; stenoz değerlendirmesi.']]],unit:''});
+
+add({id:'spigelman',cat:'endo',grp:'Polip / erken kanser',name:'Spigelman evrelemesi',short:'FAP duodenal polipozis',tags:'spigelman fap duodenum polipozis',
+ desc:'Familyal adenomatöz polipoziste duodenal adenom yükü ve sürveyans.',
+ inputs:[{k:'n',l:'Polip sayısı',t:'sel',o:[[1,'1–4'],[2,'5–20'],[3,'>20']]},{k:'s',l:'Polip boyutu',t:'sel',o:[[1,'1–4 mm'],[2,'5–10 mm'],[3,'>10 mm']]},{k:'h',l:'Histoloji',t:'sel',o:[[1,'Tübüler'],[2,'Tübülovillöz'],[3,'Villöz']]},{k:'d',l:'Displazi',t:'sel',o:[[1,'Düşük derece'],[3,'Yüksek derece']]},{k:'none',l:'Duodenal polip yok (evre 0)',t:'chk'}],
+ partial:true,
+ calc(v,miss){if(v.none)return {miss:[],score:'Evre 0',title:'Polip yok',level:'low',advice:['4–5 yılda bir gastroduodenoskopi.']};if(miss.length)return {miss};const s=v.n+v.s+v.h+v.d;const st=s<=4?'I':s<=6?'II':s<=8?'III':'IV';
+  const iv={I:'2–3 yılda bir',II:'1–3 yılda bir',III:'6–12 ayda bir; endoskopik tedavi düşünülebilir',IV:'Uzman değerlendirmesi; profilaktik duodenektomi/pankreatikoduodenektomi düşünülebilir'}[st];
+  return {score:s,unit:'puan',title:'Spigelman evre '+st,level:st==='I'?'low':st==='II'?'mid':'high',advice:['Sürveyans/tedavi: '+iv]}},
+ ref:'Spigelman AD ve ark. Lancet 1989;2:783–5. ESGE/EHTG polipozis kılavuzları.'});
+
+add({id:'ecura',cat:'endo',grp:'ESD / EMR',name:'eCura sistemi (mide ESD/EMR)',short:'Küratiflik + eCura risk skoru',tags:'ecura esd emr mide erken kanser küratif rezeksiyon lenf nodu',
+ desc:'Erken mide kanserinde endoskopik rezeksiyon sonrası küratiflik (JGES 2020) ve küratif olmayan rezeksiyonda lenf nodu metastaz riski (eCura skoru).',
+ inputs:[sec('Rezeksiyon ve patoloji'),{k:'eb',l:'En bloc rezeksiyon',t:'sel',o:[[1,'Evet'],[0,'Hayır (parçalı)']]},{k:'hm',l:'Lateral (horizontal) sınır',t:'sel',o:[[0,'HM0 (negatif)'],[1,'HM1 / değerlendirilemez']]},{k:'vm',l:'Derin (vertikal) sınır',t:'sel',o:[[0,'VM0 (negatif)'],[1,'VM1 (pozitif)']]},{k:'ly',l:'Lenfatik invazyon',t:'sel',o:[[0,'ly0'],[1,'ly1']]},{k:'vi',l:'Venöz invazyon',t:'sel',o:[[0,'v0'],[1,'v1']]},
+  {k:'hi',l:'Baskın histolojik tip',t:'sel',o:[['d','Diferansiye (pap, tub1, tub2)'],['u','İndiferansiye (por, sig, muc)']]},{k:'dp',l:'İnvazyon derinliği',t:'sel',o:[['m','pT1a (M)'],['sm1','pT1b1 (SM1, <500 µm)'],['sm2','pT1b2 (SM2, ≥500 µm)']]},{k:'ul',l:'Ülserasyon / skar (UL)',t:'sel',o:[[0,'UL0'],[1,'UL1']]},{k:'sz',l:'Tümör boyutu (patolojik)',t:'num',u:'mm'}],
+ calc(v){let elig=null;
+  if(v.hi==='d'){if(v.dp==='m'&&v.ul===0)elig='A';else if(v.dp==='m'&&v.ul===1&&v.sz<=30)elig='A';else if(v.dp==='sm1'&&v.sz<=30)elig='B'}
+  else if(v.hi==='u'){if(v.dp==='m'&&v.ul===0&&v.sz<=20)elig='A'}
+  const pathOk=!v.vm&&!v.ly&&!v.vi;let cur;
+  if(pathOk&&elig&&v.eb&&!v.hm)cur=elig;else if(pathOk&&elig&&v.hi==='d')cur='C-1';else cur='C-2';
+  const risk=(v.ly?3:0)+(v.sz>30?1:0)+(v.vm?1:0)+(v.vi?1:0)+(v.dp==='sm2'?1:0);
+  const rl=risk<=1?'low':risk<=4?'mid':'high';const rlt={low:'Düşük risk (LN metastaz ~%2,5)',mid:'Orta risk (~%6,7)',high:'Yüksek risk (~%22,7)'}[rl];
+  const T={A:['eCura A — Küratif rezeksiyon','low',['6–12 ayda bir endoskopi (metakron lezyon taraması); H. pylori eradikasyonu.']],B:['eCura B — Küratif rezeksiyon','low',['6–12 ayda bir endoskopi + 6–12 ayda bir BT veya EUS ile metastaz taraması.']],'C-1':['eCura C-1 — Küratif olmayan (lokal)','mid',['Diferansiye tipte yalnız parçalı rezeksiyon veya HM1: tekrar ESD, cerrahi, endoskopik koagülasyon veya yakın izlem.']],'C-2':['eCura C-2 — Küratif olmayan','high',['Standart tedavi cerrahi gastrektomi + lenf nodu diseksiyonu; eCura risk skoruna göre karar paylaşılmalı.']]}[cur];
+  const tiles=[{label:'Küratiflik',value:cur,level:T[1]}];if(cur==='C-2')tiles.push({label:'eCura risk skoru',value:risk,sub:rlt,level:rl});
+  return {score:cur,unit:'eCura',title:T[0],level:T[1],tiles,advice:T[2],lines:cur==='C-2'?['eCura skoru: lenfatik invazyon 3, boyut >30 mm 1, VM1 1, venöz invazyon 1, SM2 1 puan (0–1 düşük, 2–4 orta, 5–7 yüksek)','Karışık tip (diferansiye baskın + indiferansiye komponent) lezyonlarda ek kriterler geçerlidir; patoloji raporunu dikkate alın.']:['Karışık histolojide ek kısıtlamalar geçerlidir (ör. SM1\'de indiferansiye komponent → C-2).']}},
+ ref:'Ono H ve ark. JGES Kılavuzu 2. baskı. Dig Endosc 2021;33:4–20. Hatta W ve ark. Am J Gastroenterol 2017;112:874–81.'});
+
+add({id:'crct1',cat:'endo',grp:'ESD / EMR',name:'Kolorektal pT1 kanser — ek cerrahi gereksinimi',short:'Endoskopik rezeksiyon sonrası',tags:'kolorektal t1 kanser polip malign esd emr ek cerrahi tomurcuklanma',
+ desc:'Endoskopik olarak çıkarılan pT1 kolorektal kanserde lenf nodu metastazı risk faktörleri (JSCCR / ESGE).',
+ inputs:[{k:'eb',l:'En bloc rezeksiyon',t:'sel',o:[[1,'Evet'],[0,'Hayır']]},{k:'vm',l:'Derin (vertikal) sınır pozitif / <1 mm',t:'chk'},{k:'sm',l:'Submukozal invazyon ≥1000 µm',t:'chk'},{k:'lv',l:'Lenfovasküler invazyon',t:'chk'},{k:'pd',l:'Kötü diferansiye / taşlı yüzük / müsinöz histoloji',t:'chk'},{k:'bd',l:'Tümör tomurcuklanması BD2–BD3',t:'chk'}],
+ calc(v){const hr=cnt(v,['sm','lv','pd','bd']);const loc=v.vm||!v.eb;
+  let t,l,adv;if(v.vm){t='Lokal rezidü riski — derin sınır pozitif';l='high';adv=['Cerrahi rezeksiyon (lenf nodu diseksiyonu ile) önerilir.']}
+  else if(hr){t='Yüksek riskli pT1 — ek cerrahi önerilir';l='high';adv=['Lenf nodu metastaz riski ~%10–15: onkolojik rezeksiyon multidisipliner kararla; yaşlı/komorbid hastada yalnız SM ≥1000 µm varsa risk daha düşüktür (paylaşılan karar).']}
+  else if(!v.eb){t='Düşük riskli histoloji, ancak parçalı rezeksiyon';l='mid';adv=['Sınır değerlendirilemiyorsa 3–6 ayda skar kontrolü ve biyopsi; gerekirse cerrahi.']}
+  else{t='Düşük riskli pT1 — endoskopik rezeksiyon yeterli';l='low';adv=['3–6 ayda skar kontrolü, sonra 1 yıl; rektumda MR/EUS ile izlem düşünülebilir.']}
+  return {title:t,level:l,pill:hr?`${hr} risk faktörü`:'Risk faktörü yok',advice:adv}},
+ ref:'Hashiguchi Y ve ark. JSCCR Kılavuzu 2019. Int J Clin Oncol 2020;25:1–42. Pimentel-Nunes P ve ark. ESGE ESD Kılavuzu 2022.'});
+
+/* =========================================================
+   CERRAHİ RİSK
+   ========================================================= */
+cls('asa',{def:{cat:'surgery',grp:'Genel risk',name:'ASA fiziksel durum',short:'Anestezi riski',tags:'asa anestezi fiziksel durum',desc:'Amerikan Anesteziyologlar Derneği fiziksel durum sınıflaması (acil girişimde "E" eklenir).',ref:'ASA Physical Status Classification System, 2020 güncellemesi.'},label:'Sınıf',opts:[
+ [1,'ASA I — Sağlıklı','Sigara içmeyen, alkol kullanmayan ya da minimal kullanan','I','Normal sağlıklı hasta','low'],
+ [2,'ASA II — Hafif sistemik hastalık','Fonksiyonel kısıtlılık yok: sigara, sosyal alkol, gebelik, obezite (VKİ 30–40), kontrollü DM/HT, hafif akciğer hastalığı','II','Hafif sistemik hastalık','low'],
+ [3,'ASA III — Ağır sistemik hastalık','Fonksiyonel kısıtlılık: kötü kontrollü DM/HT, KOAH, VKİ ≥40, aktif hepatit, alkol bağımlılığı, kalp pili, düzenli diyaliz, >3 ay önce Mİ/SVO/TİA/stent','III','Ağır sistemik hastalık','mid'],
+ [4,'ASA IV — Sürekli yaşamı tehdit eden ağır hastalık','<3 ay önce Mİ/SVO/TİA/stent, süregelen iskemi, ağır kapak hastalığı, EF ciddi düşük, sepsis, DİK, düzenli diyaliz almayan son dönem böbrek','IV','Yaşamı tehdit eden ağır hastalık','high'],
+ [5,'ASA V — Ameliyatsız yaşaması beklenmeyen','Rüptüre aort anevrizması, masif travma, kitle etkili intrakraniyal kanama, iskemik barsak + çoklu organ yetmezliği','V','Moribund hasta','high'],
+ [6,'ASA VI — Beyin ölümü (organ bağışı)','','VI','Organ donörü','info']],unit:'ASA'});
+
+add({id:'rcri',cat:'surgery',grp:'Kardiyak',name:'Revize Kardiyak Risk İndeksi (Lee)',short:'RCRI',tags:'rcri lee kardiyak risk mace',
+ desc:'Nonkardiyak cerrahide majör kardiyak olay riski.',
+ inputs:[{k:'a',l:'Yüksek riskli cerrahi (intraperitoneal, intratorasik, suprainguinal vasküler)',t:'chk',p:1},{k:'b',l:'İskemik kalp hastalığı öyküsü',t:'chk',p:1},{k:'c',l:'Konjestif kalp yetmezliği öyküsü',t:'chk',p:1},{k:'d',l:'Serebrovasküler hastalık öyküsü',t:'chk',p:1},{k:'e',l:'İnsülin tedavisi alan diyabet',t:'chk',p:1},{k:'g',l:'Preoperatif kreatinin >2 mg/dL',t:'chk',p:1}],
+ calc(v){const s=cnt(v,['a','b','c','d','e','g']);const r=['%3,9','%6,0','%10,1','%15,0'][Math.min(s,3)];return {score:s,unit:'/ 6',title:`30 günlük ölüm/Mİ/kardiyak arrest riski: ${r}`,level:s===0?'low':s===1?'mid':'high',bar:{min:0,max:6,val:s,bands:[[0.5,'low'],[1.5,'mid'],[6,'high']]},lines:['Risk tahminleri: Duceppe ve ark. (CCS 2017) güncellenmiş değerleri.','Orijinal Lee (1999): 0 → %0,4; 1 → %0,9; 2 → %6,6; ≥3 → %11'],advice:s>=1||v.age>=65?['≥65 yaş veya RCRI ≥1 (45–64 yaşta belirgin KVH): preoperatif NT-proBNP/BNP ve postoperatif troponin izlemi önerilir (CCS 2017).']:[]}},
+ ref:'Lee TH ve ark. Circulation 1999;100:1043–9. Duceppe E ve ark. Can J Cardiol 2017;33:17–32.'});
+
+add({id:'caprini',cat:'surgery',grp:'Tromboemboli',name:'Caprini VTE risk skoru',short:'Cerrahide VTE profilaksisi',tags:'caprini vte tromboemboli profilaksi dvt',
+ desc:'Genel cerrahi hastalarında venöz tromboemboli riski ve profilaksi önerisi.',
+ inputs:[{k:'ag',l:'Yaş',t:'sel',o:[[0,'≤40'],[1,'41–60'],[2,'61–74'],[3,'≥75']]},
+  sec('1 puan'),...[['minor','Planlı minör cerrahi'],['bmi25','VKİ >25 kg/m²'],['swl','Bacaklarda şişlik (güncel)'],['vv','Variköz venler'],['preg','Gebelik veya postpartum dönem'],['abort','Açıklanamayan ölü doğum / tekrarlayan düşük öyküsü'],['ocp','Oral kontraseptif veya HRT'],['seps','Sepsis (<1 ay)'],['lung','Pnömoni dahil ciddi akciğer hastalığı (<1 ay)'],['pft','Anormal solunum fonksiyon testi'],['ami','Akut miyokard enfarktüsü'],['chf','Konjestif kalp yetmezliği (<1 ay)'],['ibd','İnflamatuvar barsak hastalığı öyküsü'],['bed','Yatağa bağlı medikal hasta']].map(x=>({k:x[0],l:x[1],t:'chk',p:1})),
+  sec('2 puan'),...[['arth','Artroskopik cerrahi'],['major','Majör açık cerrahi (>45 dk)'],['lap','Laparoskopik cerrahi (>45 dk)'],['mal','Malignite (güncel veya geçmiş)'],['bed72','Yatağa bağımlılık (>72 saat)'],['cast','Hareketi kısıtlayan alçı'],['cvc','Santral venöz kateter']].map(x=>({k:x[0],l:x[1],t:'chk',p:2})),
+  sec('3 puan'),...[['vte','VTE öyküsü'],['fvte','Ailede VTE öyküsü'],['fvl','Faktör V Leiden'],['pt','Protrombin 20210A mutasyonu'],['la','Lupus antikoagülanı'],['acl','Antikardiyolipin antikorları'],['hcy','Serum homosistein yüksekliği'],['hit','Heparin kaynaklı trombositopeni'],['thr','Diğer kalıtsal/edinsel trombofili']].map(x=>({k:x[0],l:x[1],t:'chk',p:3})),
+  sec('5 puan'),...[['str','İnme (<1 ay)'],['arthro','Elektif majör alt ekstremite artroplastisi'],['frac','Kalça, pelvis veya bacak kırığı'],['sci','Akut spinal kord yaralanması (<1 ay)']].map(x=>({k:x[0],l:x[1],t:'chk',p:5}))],
+ calc(v){const P={minor:1,bmi25:1,swl:1,vv:1,preg:1,abort:1,ocp:1,seps:1,lung:1,pft:1,ami:1,chf:1,ibd:1,bed:1,arth:2,major:2,lap:2,mal:2,bed72:2,cast:2,cvc:2,vte:3,fvte:3,fvl:3,pt:3,la:3,acl:3,hcy:3,hit:3,thr:3,str:5,arthro:5,frac:5,sci:5};
+  let s=v.ag;for(const k in P)if(v[k])s+=P[k];const g=s===0?0:s<=2?1:s<=4?2:3;
+  const T=[['Çok düşük risk (~%0,5)','low','Erken mobilizasyon.'],['Düşük risk (~%1,5)','low','Mekanik profilaksi (tercihen aralıklı pnömatik kompresyon).'],['Orta risk (~%3)','mid','DMAH veya düşük doz fraksiyone olmayan heparin ya da mekanik profilaksi (kanama riski yüksekse).'],['Yüksek risk (~%6)','high','DMAH/UFH + mekanik profilaksi; abdominopelvik kanser cerrahisinde 4 hafta uzatılmış DMAH.']][g];
+  return {score:s,unit:'puan',title:T[0],level:T[1],bar:{min:0,max:12,val:Math.min(s,12),bands:[[0.5,'low'],[2.5,'low'],[4.5,'mid'],[12,'high']]},advice:[T[2]]}},
+ ref:'Caprini JA. Dis Mon 2005;51:70–8. Gould MK ve ark. ACCP 9. baskı. Chest 2012;141:e227S–77S.'});
+
+add({id:'ppossum',cat:'surgery',grp:'Mortalite / morbidite',name:'POSSUM ve P-POSSUM',short:'Fizyolojik + operatif skor',tags:'possum p-possum mortalite morbidite',
+ desc:'Fizyolojik skor (12 değişken) ve operatif ciddiyet skoru (6 değişken) ile morbidite (POSSUM) ve mortalite (P-POSSUM) tahmini.',
+ inputs:[sec('Fizyolojik değişkenler'),f('age'),{k:'card',l:'Kardiyak',t:'sel',o:[[1,'Yetmezlik yok'],[2,'Diüretik, digoksin, antianginal veya antihipertansif tedavi'],[4,'Periferik ödem, varfarin, sınırda kardiyomegali'],[8,'JVP artışı, kardiyomegali']]},{k:'resp',l:'Solunum',t:'sel',o:[[1,'Dispne yok'],[2,'Eforla dispne, hafif KOAH'],[4,'Kısıtlayıcı dispne, orta KOAH'],[8,'İstirahat dispnesi, fibrozis veya konsolidasyon']]},
+  f('sbp'),f('hr'),f('gcs'),f('hb'),f('wbc'),f('bun'),f('na'),f('kal'),{k:'ecg',l:'EKG',t:'sel',o:[[1,'Normal'],[4,'AF (hız 60–90)'],[8,'Diğer aritmi, >5 ektopi/dk, Q dalgası veya ST/T değişikliği']]},
+  sec('Operatif değişkenler'),{k:'sev',l:'Operasyon ciddiyeti',t:'sel',o:[[1,'Minör'],[2,'Orta (ör. apendektomi, kolesistektomi)'],[4,'Majör (ör. kolektomi, laparotomi)'],[8,'Majör+ (ör. pankreatikoduodenektomi, özofajektomi, hepatektomi)']]},{k:'mp',l:'Ameliyat sayısı (30 gün içinde)',t:'sel',o:[[1,'1'],[4,'2'],[8,'>2']]},{k:'ebl',l:'Toplam kan kaybı',t:'sel',o:[[1,'≤100 mL'],[2,'101–500 mL'],[4,'501–999 mL'],[8,'≥1000 mL']]},{k:'soil',l:'Peritoneal kirlenme',t:'sel',o:[[1,'Yok'],[2,'Minör (seröz sıvı)'],[4,'Lokal pü'],[8,'Serbest barsak içeriği, pü veya kan']]},{k:'mal',l:'Malignite',t:'sel',o:[[1,'Yok'],[2,'Yalnız primer'],[4,'Nodal metastaz'],[8,'Uzak metastaz']]},{k:'mode',l:'Cerrahi zamanlaması',t:'sel',o:[[1,'Elektif'],[4,'Acil (resüsitasyon mümkün, <24 saat)'],[8,'Acil (hemen, <2 saat)']]}],
+ calc(v){const urea=v.bun/2.8;const a=v.age<=60?1:v.age<=70?2:4;const s=v.sbp,sp=(s>=110&&s<=130)?1:(s>=131&&s<=170)||(s>=100&&s<=109)?2:(s>=171)||(s>=90&&s<=99)?4:8;
+  const h=v.hr,hp=(h>=50&&h<=80)?1:(h>=81&&h<=100)||(h>=40&&h<=49)?2:(h>=101&&h<=120)?4:8;const g=v.gcs,gp=g>=15?1:g>=12?2:g>=9?4:8;
+  const hb=v.hb,hbp=(hb>=13&&hb<=16)?1:(hb>=11.5&&hb<13)||(hb>16&&hb<=17)?2:(hb>=10&&hb<11.5)||(hb>17&&hb<=18)?4:8;const w=v.wbc,wp=(w>=4&&w<=10)?1:(w>10&&w<=20)||(w>=3.1&&w<4)?2:4;
+  const up=urea<=7.5?1:urea<=10?2:urea<=15?4:8;const n=v.na,np=n>=136?1:n>=131?2:n>=126?4:8;const k=v.kal,kp=(k>=3.5&&k<=5)?1:(k>=3.2&&k<3.5)||(k>5&&k<=5.3)?2:(k>=2.9&&k<3.2)||(k>5.3&&k<=5.9)?4:8;
+  const PS=a+v.card+v.resp+sp+hp+gp+hbp+wp+up+np+kp+v.ecg;const OS=v.sev+v.mp+v.ebl+v.soil+v.mal+v.mode;
+  const morb=logistic(-5.91+0.16*PS+0.19*OS);const mortP=logistic(-9.065+0.1692*PS+0.1550*OS);const mortO=logistic(-7.04+0.13*PS+0.16*OS);
+  const lvl=mortP<0.05?'low':mortP<0.10?'mid':'high';
+  return {score:pct(mortP),unit:'P-POSSUM mortalite',title:mortP<0.05?'Düşük mortalite riski':mortP<0.10?'Orta–yüksek risk':'Yüksek risk cerrahi hasta',level:lvl,
+   tiles:[{label:'Fizyolojik skor',value:PS,level:'info'},{label:'Operatif skor',value:OS,level:'info'},{label:'POSSUM morbidite',value:pct(morb,0),level:morb<0.3?'low':morb<0.6?'mid':'high'},{label:'POSSUM mortalite',value:pct(mortO,1),level:'info',sub:'Düşük riskte abartır'}],
+   lines:['P-POSSUM mortalitesi genellikle tercih edilir; POSSUM düşük riskli hastalarda mortaliteyi olduğundan yüksek tahmin eder.','Mortalite ≥%5: yüksek riskli cerrahi hasta — kıdemli ekip, yoğun bakım/ara yoğun bakım planı (NELA/UK önerileri).']}},
+ ref:'Copeland GP ve ark. Br J Surg 1991;78:355–60. Prytherch DR ve ark. Br J Surg 1998;85:1217–20.'});
+
+add({id:'ariscat',cat:'surgery',grp:'Pulmoner',name:'ARISCAT',short:'Postoperatif pulmoner komplikasyon',tags:'ariscat pulmoner komplikasyon canet',
+ desc:'Postoperatif pulmoner komplikasyon riski.',
+ inputs:[f('age'),{k:'spo',l:'Preoperatif SpO₂ (oda havası)',t:'num',u:'%'},{k:'ri',l:'Son 1 ayda solunum yolu enfeksiyonu',t:'chk',p:17},{k:'an',l:'Preoperatif anemi (Hb ≤10 g/dL)',t:'chk',p:11},{k:'inc',l:'Cerrahi insizyon',t:'sel',o:[[0,'Periferik'],[15,'Üst abdominal'],[24,'İntratorasik']]},{k:'dur',l:'Cerrahi süre',t:'sel',o:[[0,'<2 saat'],[16,'2–3 saat'],[23,'>3 saat']]},{k:'em',l:'Acil cerrahi',t:'chk',p:8}],
+ calc(v){const ap=v.age<=50?0:v.age<=80?3:16;const sp=v.spo>=96?0:v.spo>=91?8:24;const s=ap+sp+(v.ri?17:0)+(v.an?11:0)+v.inc+v.dur+(v.em?8:0);const lvl=s<26?'low':s<45?'mid':'high';
+  return {score:s,unit:'puan',title:{low:'Düşük risk (~%1,6)',mid:'Orta risk (~%13,3)',high:'Yüksek risk (~%42,1)'}[lvl],level:lvl,bar:{min:0,max:123,val:s,bands:[[26,'low'],[45,'mid'],[123,'high']]},
+   advice:lvl==='low'?[]:['Akciğer koruyucu ventilasyon, preoperatif solunum fizyoterapisi/inspiratuvar kas eğitimi, erken mobilizasyon, etkin analjezi (epidural/rejyonal), mümkünse minimal invaziv yaklaşım.']}},
+ ref:'Canet J ve ark. Anesthesiology 2010;113:1338–50.'});
+
+add({id:'charlson',cat:'surgery',grp:'Komorbidite / kırılganlık',name:'Charlson Komorbidite İndeksi',short:'CCI, 10 yıllık sağkalım',tags:'charlson komorbidite cci',
+ desc:'Komorbidite yükü ve tahmini 10 yıllık sağkalım (yaş düzeltmeli).',
+ inputs:[f('age'),sec('1 puan'),...[['mi','Miyokard enfarktüsü'],['chf','Konjestif kalp yetmezliği'],['pvd','Periferik vasküler hastalık'],['cvd','Serebrovasküler olay veya TİA'],['dem','Demans'],['copd','Kronik akciğer hastalığı'],['ctd','Bağ dokusu hastalığı'],['pud','Peptik ülser hastalığı']].map(x=>({k:x[0],l:x[1],t:'chk',p:1})),
+  {k:'liv',l:'Karaciğer hastalığı',t:'sel',o:[[0,'Yok'],[1,'Hafif (kronik hepatit, portal HT olmayan siroz)'],[3,'Orta–ağır (portal hipertansiyonlu siroz ± varis kanaması)']]},{k:'dmx',l:'Diyabet',t:'sel',o:[[0,'Yok / diyetle kontrollü'],[1,'Komplikasyonsuz'],[2,'Uç organ hasarlı']]},
+  sec('2 puan'),{k:'hemi',l:'Hemipleji',t:'chk',p:2},{k:'ckd',l:'Orta–ağır KBH (Cr >3 mg/dL, diyaliz, nakil, üremi)',t:'chk',p:2},{k:'leu',l:'Lösemi',t:'chk',p:2},{k:'lym',l:'Lenfoma',t:'chk',p:2},
+  {k:'tum',l:'Solid tümör',t:'sel',o:[[0,'Yok'],[2,'Lokalize'],[6,'Metastatik']]},{k:'aids',l:'AIDS',t:'chk',p:6}],
+ calc(v){const ap=v.age<50?0:v.age<60?1:v.age<70?2:v.age<80?3:4;const base=cnt(v,['mi','chf','pvd','cvd','dem','copd','ctd','pud'])+v.liv+v.dmx+2*cnt(v,['hemi','ckd','leu','lym'])+v.tum+(v.aids?6:0);const s=base+ap;const surv=Math.pow(0.983,exp(s*0.9));
+  return {score:s,unit:'puan',title:'Tahmini 10 yıllık sağkalım: '+pct(surv,0),level:s<=2?'low':s<=4?'mid':'high',lines:[`Komorbidite ${base} + yaş ${ap}`,'Tokyo 2018 kolesistit akışında yaş dahil CCI kullanılır.']}},
+ ref:'Charlson ME ve ark. J Chronic Dis 1987;40:373–83. Charlson M ve ark. J Clin Epidemiol 1994;47:1245–51.'});
+
+add({id:'mfi5',cat:'surgery',grp:'Komorbidite / kırılganlık',name:'Modifiye Kırılganlık İndeksi-5',short:'mFI-5',tags:'mfi-5 kırılganlık frailty',
+ desc:'NSQIP verisine dayalı 5 maddelik kırılganlık indeksi.',
+ inputs:[{k:'a',l:'Diyabet',t:'chk',p:1},{k:'b',l:'Konjestif kalp yetmezliği (son 30 gün)',t:'chk',p:1},{k:'c',l:'KOAH veya güncel pnömoni',t:'chk',p:1},{k:'d',l:'İlaç gerektiren hipertansiyon',t:'chk',p:1},{k:'e',l:'Fonksiyonel bağımlılık (kısmen/tamamen bağımlı)',t:'chk',p:1}],
+ calc(v){const s=cnt(v,['a','b','c','d','e']);return {score:s,unit:'/ 5',title:s>=2?'Kırılgan':s===1?'Ön-kırılgan':'Kırılgan değil',level:s>=2?'high':s===1?'mid':'low',lines:['mFI-5 ≥2: postoperatif komplikasyon, uzamış yatış ve mortalite riski artmış.'],advice:s>=2?['Prehabilitasyon (egzersiz, beslenme, psikolojik destek), geriatrik değerlendirme ve ortak karar verme.']:[]}},
+ ref:'Subramaniam S ve ark. J Am Coll Surg 2018;226:173–81.'});
+
+cls('cfs',{def:{cat:'surgery',grp:'Komorbidite / kırılganlık',name:'Klinik Kırılganlık Ölçeği',short:'CFS 1–9',tags:'cfs kırılganlık rockwood frailty',desc:'Rockwood Klinik Kırılganlık Ölçeği (son 2 haftadaki duruma göre).',ref:'Rockwood K ve ark. CMAJ 2005;173:489–95. CFS 2.0 (2020).'},label:'Durum',opts:[
+ [1,'1 — Çok formda','Güçlü, aktif, düzenli egzersiz','1','Çok formda','low'],[2,'2 — Formda','Hastalık belirtisi yok, ara sıra aktif','2','Formda','low'],[3,'3 — İyi yönetilen','Tıbbi sorunlar kontrol altında, düzenli aktif değil','3','İyi yönetilen','low'],[4,'4 — Çok hafif kırılgan','Günlük yardım gerekmez; semptomlar aktiviteyi kısıtlar','4','Çok hafif kırılgan','mid'],[5,'5 — Hafif kırılgan','Yüksek düzey EGYA\'da yardım (finans, ulaşım, ev işi)','5','Hafif kırılgan','mid'],[6,'6 — Orta kırılgan','Tüm dış aktivitelerde ve ev işlerinde yardım; banyoda yardım','6','Orta kırılgan','high'],[7,'7 — Ağır kırılgan','Kişisel bakımda tamamen bağımlı','7','Ağır kırılgan','high'],[8,'8 — Çok ağır kırılgan','Tamamen bağımlı, yaşam sonuna yaklaşıyor','8','Çok ağır kırılgan','high'],[9,'9 — Terminal','Yaşam beklentisi <6 ay','9','Terminal hasta','high']],unit:'CFS'});
+
+add({id:'nrs2002',cat:'surgery',grp:'Beslenme',name:'NRS-2002',short:'Beslenme riski taraması',tags:'nrs nrs-2002 beslenme malnütrisyon espen',
+ desc:'Hastanede yatan hastalarda beslenme riski (ESPEN).',
+ inputs:[{k:'ns',l:'Beslenme durumunda bozulma',t:'sel',o:[[0,'Yok — normal beslenme durumu'],[1,'Hafif','3 ayda >%5 kilo kaybı veya son haftada gereksinimin %50–75\'i kadar alım'],[2,'Orta','2 ayda >%5 kilo kaybı, VKİ 18,5–20,5 + genel durum bozuk veya alım %25–60'],[3,'Ağır','1 ayda >%5 kilo kaybı (3 ayda >%15), VKİ <18,5 + genel durum bozuk veya alım %0–25']]},
+  {k:'ds',l:'Hastalık şiddeti (stres metabolizması)',t:'sel',o:[[0,'Yok — normal gereksinim'],[1,'Hafif','Kalça kırığı, akut komplikasyonlu kronik hastalık (siroz, KOAH, hemodiyaliz, diyabet, kanser)'],[2,'Orta','Majör abdominal cerrahi, inme, ağır pnömoni, hematolojik malignite'],[3,'Ağır','Kafa travması, kemik iliği nakli, yoğun bakım (APACHE >10)']]},f('age')],
+ calc(v){const s=v.ns+v.ds+(v.age>=70?1:0);return {score:s,unit:'/ 7',title:s>=3?'Beslenme riski var':'Beslenme riski yok',level:s>=5?'high':s>=3?'mid':'low',lines:[s>=5?'NRS ≥5: yüksek beslenme riski.':''].filter(Boolean),advice:s>=3?['Beslenme planı başlatın; majör cerrahi öncesi 7–14 gün beslenme desteği (oral nütrisyonel destek/immünonütrisyon) ve gerekirse cerrahiyi erteleme (ESPEN).']:['Haftalık yeniden tarama; majör cerrahi planlanıyorsa önleyici beslenme planı düşünün.']}},
+ ref:'Kondrup J ve ark. Clin Nutr 2003;22:321–36. Weimann A ve ark. ESPEN Cerrahi Kılavuzu 2021.'});
+
+add({id:'sarcf',cat:'surgery',grp:'Beslenme',name:'SARC-F',short:'Sarkopeni taraması',tags:'sarc-f sarkopeni kas kaybı',
+ desc:'Sarkopeni için hızlı tarama anketi.',
+ inputs:[['s','Güç: 4,5 kg kaldırma/taşımada zorluk'],['a','Yürürken yardım: oda içinde yürümede zorluk'],['r','Sandalyeden kalkma: sandalye/yataktan transferde zorluk'],['c','Merdiven: 10 basamak çıkmada zorluk']].map(x=>({k:x[0],l:x[1],t:'sel',o:[[0,'Yok'],[1,'Biraz'],[2,'Çok / yapamıyor']]})).concat([{k:'f',l:'Düşme: son 1 yılda düşme sayısı',t:'sel',o:[[0,'Yok'],[1,'1–3'],[2,'≥4']]}]),
+ calc(v){const s=v.s+v.a+v.r+v.c+v.f;return {score:s,unit:'/ 10',title:s>=4?'Sarkopeni açısından pozitif tarama':'Negatif tarama',level:s>=4?'high':'low',advice:s>=4?['EWGSOP2: el kavrama gücü (E <27 kg, K <16 kg) ve kas kütlesi (BIA/DXA/BT L3) ile doğrulayın; prehabilitasyon.']:[]}},
+ ref:'Malmstrom TK, Morley JE. J Am Med Dir Assoc 2013;14:531–2. Cruz-Jentoft AJ ve ark. EWGSOP2. Age Ageing 2019;48:16–31.'});
+
+add({id:'stopbang',cat:'surgery',grp:'Pulmoner',name:'STOP-BANG',short:'Obstrüktif uyku apnesi',tags:'stop bang osa uyku apnesi',
+ desc:'Preoperatif obstrüktif uyku apnesi taraması.',
+ inputs:[['s','Horlama (yüksek sesle)'],['t','Gün içinde yorgunluk / uyku hali'],['o','Uykuda solunum durması gözlenmiş'],['p','Hipertansiyon (tedavi altında veya değil)'],['b','VKİ >35 kg/m²'],['a','Yaş >50'],['n','Boyun çevresi >40 cm'],['g','Erkek cinsiyet']].map(x=>({k:x[0],l:x[1],t:'chk',p:1})),
+ calc(v){const s=cnt(v,['s','t','o','p','b','a','n','g']);const stop=cnt(v,['s','t','o','p']);const hi=s>=5||(stop>=2&&(v.g||v.b||v.n));return {score:s,unit:'/ 8',title:hi?'OSA için yüksek risk':s>=3?'Orta risk':'Düşük risk',level:hi?'high':s>=3?'mid':'low',bar:{min:0,max:8,val:s,bands:[[2.5,'low'],[4.5,'mid'],[8,'high']]},advice:hi?['Anestezi ekibini bilgilendirin; zor havayolu hazırlığı, opioid tasarrufu, postoperatif monitörizasyon; uygun ise polisomnografi/CPAP.']:[]}},
+ ref:'Chung F ve ark. Anesthesiology 2008;108:812–21. Chung F ve ark. Chest 2016;149:631–8.'});
+
+add({id:'apfel',cat:'surgery',grp:'Anestezi',name:'Apfel skoru',short:'Postoperatif bulantı-kusma',tags:'apfel ponv bulantı kusma',
+ desc:'Postoperatif bulantı ve kusma (PONV) riski.',
+ inputs:[{k:'f',l:'Kadın cinsiyet',t:'chk',p:1},{k:'ns',l:'Sigara içmeyen',t:'chk',p:1},{k:'h',l:'PONV veya taşıt tutması öyküsü',t:'chk',p:1},{k:'o',l:'Postoperatif opioid kullanımı',t:'chk',p:1}],
+ calc(v){const s=cnt(v,['f','ns','h','o']);const r=['%10','%21','%39','%61','%79'][s];return {score:s,unit:'/ 4',title:'24 saatlik PONV riski: '+r,level:s<=1?'low':s===2?'mid':'high',advice:[s<=1?'0–1 risk faktörü: 1–2 antiemetik profilaksi düşünün.':s===2?'2 risk faktörü: 2 antiemetik.':'≥3 risk faktörü: 3–4 antiemetik, TİVA, opioid tasarrufu.']}},
+ ref:'Apfel CC ve ark. Anesthesiology 1999;91:693–700. Gan TJ ve ark. Anesth Analg 2020;131:411–48.'});
+
+cls('clavien',{def:{cat:'surgery',grp:'Postoperatif',name:'Clavien-Dindo sınıflaması',short:'Cerrahi komplikasyon derecesi',tags:'clavien dindo komplikasyon',desc:'Postoperatif komplikasyonların tedavi gereksinimine göre derecelendirilmesi.',ref:'Dindo D ve ark. Ann Surg 2004;240:205–13.'},label:'Derece',opts:[
+ ['I','Derece I','Normal postoperatif seyirden sapma; ilaç (antiemetik, antipiretik, analjezik, diüretik, elektrolit), fizyoterapi, yatak başı yara açılması dışında tedavi gerekmez','I','Minör','low'],
+ ['II','Derece II','Derece I dışı ilaç tedavisi gerekir; kan transfüzyonu ve TPN dahil','II','Minör','low'],
+ ['IIIa','Derece IIIa','Cerrahi, endoskopik veya radyolojik girişim — genel anestezi olmadan','IIIa','Majör','mid'],
+ ['IIIb','Derece IIIb','Girişim — genel anestezi altında','IIIb','Majör','high'],
+ ['IVa','Derece IVa','Yaşamı tehdit eden komplikasyon, yoğun bakım — tek organ yetmezliği (diyaliz dahil)','IVa','Ağır','high'],
+ ['IVb','Derece IVb','Çoklu organ yetmezliği','IVb','Ağır','high'],
+ ['V','Derece V','Hastanın ölümü','V','Ölüm','high']],unit:'Clavien-Dindo'});
+
+add({id:'cci',cat:'surgery',grp:'Postoperatif',name:'Kapsamlı Komplikasyon İndeksi (CCI®)',short:'Tüm komplikasyonların ağırlıklı toplamı',tags:'cci comprehensive complication index clavien',
+ desc:'Clavien-Dindo derecelerine göre her komplikasyonun ağırlıklı toplamı (0–100).',
+ inputs:[['I','Derece I'],['II','Derece II'],['IIIa','Derece IIIa'],['IIIb','Derece IIIb'],['IVa','Derece IVa'],['IVb','Derece IVb']].map(x=>({k:'n'+x[0],l:x[1]+' komplikasyon sayısı',t:'num',d:0,opt:1})).concat([{k:'dead',l:'Hasta öldü (Derece V → CCI 100)',t:'chk'}]),
+ calc(v){if(v.dead)return {score:100,unit:'/ 100',title:'Ölüm',level:'high'};const W={I:300,II:1750,IIIa:2750,IIIb:4550,IVa:7200,IVb:8550};let t=0;for(const k in W)t+=(v['n'+k]||0)*W[k];const s=Math.min(100,sqrt(t)/2);
+  return {score:fx(s,1),unit:'/ 100',title:s===0?'Komplikasyon yok':s<20.9?'Hafif komplikasyon yükü':s<33.7?'Orta':s<42.4?'Ağır':'Çok ağır',level:s<20.9?'low':s<33.7?'mid':'high',bar:{min:0,max:100,val:s,bands:[[20.9,'low'],[33.7,'mid'],[100,'high']]},lines:['Tek komplikasyon eşdeğerleri: I 8,7 · II 20,9 · IIIa 26,2 · IIIb 33,7 · IVa 42,4 · IVb 46,2']}},
+ ref:'Slankamenac K ve ark. Ann Surg 2013;258:1–7. www.assessurgery.com'});
+
+add({id:'frs',cat:'surgery',grp:'HPB cerrahisi',name:'Pankreatik fistül risk skoru (FRS)',short:'Pankreatikoduodenektomi',tags:'frs fistül pankreatik whipple pankreatikoduodenektomi callery',
+ desc:'Pankreatikoduodenektomi sonrası klinik anlamlı pankreatik fistül (ISGPF B/C) riski.',
+ inputs:[{k:'tx',l:'Pankreas dokusu',t:'sel',o:[[0,'Sert'],[2,'Yumuşak']]},{k:'pa',l:'Patoloji',t:'sel',o:[[0,'Pankreas adenokarsinomu veya pankreatit'],[1,'Ampuller, duodenal, kistik veya adacık hücreli']]},{k:'pd',l:'Pankreas kanal çapı',t:'sel',o:[[0,'≥5 mm'],[1,'4 mm'],[2,'3 mm'],[3,'2 mm'],[4,'≤1 mm']]},{k:'bl',l:'İntraoperatif kan kaybı',t:'sel',o:[[0,'≤400 mL'],[1,'401–700 mL'],[2,'701–1000 mL'],[3,'>1000 mL']]}],
+ calc(v){const s=v.tx+v.pa+v.pd+v.bl;const z=s===0?['İhmal edilebilir risk (~%0)','low']:s<=2?['Düşük risk (~%2)','low']:s<=6?['Orta risk (~%13)','mid']:['Yüksek risk (~%29)','high'];
+  return {score:s,unit:'/ 10',title:z[0],level:z[1],bar:{min:0,max:10,val:s,bands:[[2.5,'low'],[6.5,'mid'],[10,'high']]},advice:s>=3?['Dren stratejisi, somatostatin analoğu (pasireotid) tartışması, POD1/3 dren amilazı izlemi.']:['Düşük riskte drensiz/erken dren çekme stratejileri düşünülebilir.']}},
+ ref:'Callery MP ve ark. J Am Coll Surg 2013;216:1–14.'});
+
+add({id:'mpi',cat:'surgery',grp:'Acil cerrahi',name:'Mannheim Peritonit İndeksi',short:'MPI',tags:'mannheim peritonit mpi',
+ desc:'Sekonder peritonitte mortalite tahmini (intraoperatif bulgularla).',
+ inputs:[{k:'a',l:'Yaş >50',t:'chk',p:5},{k:'f',l:'Kadın cinsiyet',t:'chk',p:5},{k:'o',l:'Organ yetmezliği',t:'chk',p:7},{k:'m',l:'Malignite',t:'chk',p:4},{k:'d',l:'Preoperatif süre >24 saat',t:'chk',p:4},{k:'nc',l:'Kolon dışı kaynak',t:'chk',p:4},{k:'g',l:'Diffüz jeneralize peritonit',t:'chk',p:6},{k:'ex',l:'Eksüda',t:'sel',o:[[0,'Berrak'],[6,'Bulanık / pürülan'],[12,'Fekal']]}],
+ calc(v){const s=(v.a?5:0)+(v.f?5:0)+(v.o?7:0)+(v.m?4:0)+(v.d?4:0)+(v.nc?4:0)+(v.g?6:0)+v.ex;const lvl=s<21?'low':s<=29?'mid':'high';
+  return {score:s,unit:'/ 47',title:{low:'Düşük mortalite (~%2–3)',mid:'Orta mortalite (~%22)',high:'Yüksek mortalite (~%59)'}[lvl],level:lvl,bar:{min:0,max:47,val:s,bands:[[20.5,'low'],[29.5,'mid'],[47,'high']]},lines:['Sık kullanılan eşik: MPI >26 yüksek mortalite.']}},
+ ref:'Linder MM ve ark. Chirurg 1987;58:84–92. Billing A ve ark. Br J Surg 1994;81:209–13.'});
+
+add({id:'fifty',cat:'surgery',grp:'HPB cerrahisi',name:'50-50 kriteri (hepatektomi)',short:'Post-hepatektomi karaciğer yetmezliği',tags:'50-50 balzan hepatektomi phlf karaciğer yetmezliği',
+ desc:'Hepatektomi sonrası 5. günde protrombin aktivitesi ve bilirübin ile karaciğer yetmezliği/mortalite tahmini.',
+ inputs:[{k:'pt',l:'Postoperatif 5. gün protrombin aktivitesi',t:'num',u:'%'},f('bili',{l:'Postoperatif 5. gün bilirübin',sh:0,k:'b5'})],
+ calc(v){const pos=v.pt<50&&v.b5*17.1>50;return {title:pos?'50-50 kriteri pozitif':'50-50 kriteri negatif',level:pos?'high':'low',pill:pos?'Mortalite ~%59':'Mortalite <%1',lines:['Pozitif: PT <%50 ve bilirübin >50 µmol/L (≈2,9 mg/dL)','ISGLS tanımı: 5. gün ve sonrasında INR ve bilirübin artışı (A/B/C derecelendirme).']}},
+ ref:'Balzan S ve ark. Ann Surg 2005;242:824–8. Rahbari NN ve ark. Surgery 2011;149:713–24.'});
+
+})();
+
+/* ================= GastroSkor — Konsültasyon akışları ================= */
+(function(){
+'use strict';
+const {ln,exp,sqrt,clamp,fx,pct,logistic,sum}=window.GS_H;const {F,f,U,sec,note}=window.GS_F;const X=window.GS_X;const C=window.GS_CALCS;const add=o=>C.push(o);
+const cnt=(v,keys)=>keys.filter(k=>v[k]).length;
+const now=()=>new Date().toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});
+function mkNote(title,sections){const out=[`KONSÜLTASYON NOTU — ${title}`,`Tarih/saat: ${now()}`];sections.forEach(([h,arr])=>{arr=(arr||[]).filter(Boolean);if(arr.length){out.push('',h.toLocaleUpperCase('tr-TR')+':');arr.forEach(x=>out.push('• '+x))}});out.push('','Değerlendiren hekim: ………………………');return out.join('\n')}
+const n1=x=>x==null?'—':fx(x,1).replace(',0','');
+const antiOpts=[['none','Yok'],['apl','Antiplatelet (ASA / P2Y12)'],['war','Varfarin'],['doac','DOAK']];
+function antiAdv(a){return {apl:'Antiplatelet: sekonder korumada ASA kesilmemeli ya da hemostaz sonrası (≤3–5 gün) yeniden başlanmalı; ikili antiplatelet tedavide kardiyoloji ile birlikte karar.',war:'Varfarin: kesin; hemodinamik instabilitede 4 faktörlü PCC + IV K vitamini. Endoskopi INR düzeltmesini beklememeli.',doac:'DOAK: kesin; yaşamı tehdit eden kanamada dabigatran için idarusizumab, faktör Xa inhibitörleri için andeksanet alfa veya PCC düşünün.'}[a]||''}
+
+/* ---------------- Üst GİS kanama ---------------- */
+add({id:'k_ugib',cat:'consult',grp:'GİS kanama',name:'Üst GİS kanama konsültasyonu',short:'Glasgow-Blatchford · Rockall · AIMS65',tags:'üst gis kanama glasgow blatchford rockall aims65 hematemez melena varis',
+ desc:'Glasgow-Blatchford, Rockall (pre/tam) ve AIMS65 skorlarını birlikte hesaplar; yatış yeri, endoskopi zamanlaması ve tedavi önerileri ile konsültasyon notu üretir.',
+ inputs:[sec('Klinik'),f('age'),f('sex'),f('hr'),f('sbp'),{k:'mel',l:'Melena',t:'chk'},{k:'hem',l:'Hematemez / taze kan',t:'chk'},{k:'syn',l:'Senkop',t:'chk'},{k:'hep',l:'Karaciğer hastalığı (bilinen)',t:'chk'},{k:'chf',l:'Kalp yetmezliği',t:'chk'},{k:'ment',l:'Bilinç bozukluğu (GKS <15)',t:'chk',sh:1},
+  {k:'com',l:'Komorbidite (Rockall)',t:'sel',o:[[0,'Majör komorbidite yok'],[2,'Kalp yetmezliği, iskemik kalp hastalığı veya diğer majör'],[3,'Böbrek yetmezliği, karaciğer yetmezliği veya yaygın malignite']]},
+  {k:'var',l:'Varis kanaması şüphesi (siroz / portal hipertansiyon bulguları)',t:'chk'},{k:'anti',l:'Antitrombotik ilaç',t:'sel',opt:1,o:antiOpts},
+  sec('Laboratuvar'),f('hb'),f('bun'),f('inr'),f('alb'),
+  sec('Endoskopi sonrası (tam Rockall için, isteğe bağlı)'),{k:'edx',l:'Endoskopik tanı',t:'sel',opt:1,o:[[0,'Mallory-Weiss / lezyon yok, kanama damgası yok'],[1,'Diğer tüm tanılar'],[2,'Üst GİS malignitesi']]},{k:'srh',l:'Kanama damgası',t:'sel',opt:1,o:[[0,'Yok veya yalnız koyu nokta'],[2,'Üst GİS\'te kan, yapışık pıhtı, görünür damar veya fışkıran damar']]}],
+ calc(v){
+  const u=v.bun/2.8;let g=u<6.5?0:u<8?2:u<10?3:u<25?4:6;
+  if(v.sex==='m')g+=v.hb>=13?0:v.hb>=12?1:v.hb>=10?3:6;else g+=v.hb>=12?0:v.hb>=10?1:6;
+  g+=v.sbp>=110?0:v.sbp>=100?1:v.sbp>=90?2:3;g+=(v.hr>=100?1:0)+(v.mel?1:0)+(v.syn?2:0)+(v.hep?2:0)+(v.chf?2:0);
+  const ra=v.age<60?0:v.age<80?1:2,rs=v.sbp<100?2:v.hr>100?1:0;const pre=ra+rs+v.com;const full=(v.edx!=null&&v.srh!=null)?pre+v.edx+v.srh:null;
+  const aims=(v.alb<3?1:0)+(v.inr>1.5?1:0)+(v.ment?1:0)+(v.sbp<=90?1:0)+(v.age>=65?1:0);
+  const si=v.hr/v.sbp;const unstable=si>1||v.sbp<90;
+  const gl=g<=1?'low':g>=7?'high':'mid',al=aims>=2?'high':aims===1?'mid':'low';
+  const tiles=[{label:'Glasgow-Blatchford',value:g,level:gl,sub:g<=1?'Çok düşük risk':g>=7?'Girişim olasılığı yüksek':'Yatış'},{label:'Rockall (klinik)',value:pre,level:pre<=0?'low':pre>=5?'high':'mid'},{label:'AIMS65',value:aims,level:al,sub:['%0,3','%1,2','%5,3','%10,3','%16,5','%24,5'][aims]+' mortalite'},{label:'Şok indeksi',value:fx(si,2),level:si>1?'high':si>0.8?'mid':'low'}];
+  if(full!=null)tiles.splice(2,0,{label:'Rockall (tam)',value:full,level:full<=2?'low':full>=8?'high':'mid',sub:full<=2?'Düşük risk':full>=8?'Yüksek risk':''});
+  let level=unstable||g>=7||aims>=2?'high':g<=1?'low':'mid';
+  let dispo=unstable?'Yoğun bakım / ara yoğun bakım':(g<=1?'Ayaktan yönetim (erken ayaktan endoskopi)':(aims>=2||g>=12?'Yakın izlem — ara yoğun bakım/servis (yüksek risk)':'Servise yatış'));
+  let timing=v.var?'Resüsitasyon sonrası 12 saat içinde endoskopi':unstable?'Resüsitasyona yanıta göre acil endoskopi (yanıtsızsa girişimsel radyoloji/cerrahi)':g<=1?'Elektif ayaktan endoskopi':'Hemodinamik stabilizasyon sonrası 24 saat içinde endoskopi';
+  const tx=v.sex==='m'&&false;const hbT=v.chf?'Kardiyovasküler hastalıkta Hb <8 g/dL ise transfüzyon (hedef ≥10 g/dL)':'Restriktif transfüzyon: Hb <7 g/dL ise transfüzyon (hedef 7–9 g/dL)';
+  const adv=[];
+  if(unstable)adv.push('İki geniş damar yolu, kristaloid ile dikkatli resüsitasyon, kan grubu ve cross-match; masif kanamada kan ürünleri protokolü.');
+  adv.push(hbT+(v.var?' — varis kanamasında aşırı transfüzyondan kaçının.':'.'));
+  if(v.var){adv.push('Vazoaktif tedavi hemen başlayın: terlipressin 2 mg IV 4 saatte bir (veya somatostatin 250 µg bolus + 250 µg/saat; oktreotid 50 µg bolus + 50 µg/saat), 2–5 gün.','Antibiyotik profilaksisi: seftriakson 1 g/gün IV (en fazla 7 gün).','Endoskopide band ligasyonu (EVL); Child-Pugh C 10–13 veya aktif kanamalı Child-Pugh B >7 hastada 72 saat içinde preemptif TIPS değerlendirmesi.','Laktüloz ile hepatik ensefalopati profilaksisi düşünülebilir.')}
+  else adv.push('Endoskopi öncesi yüksek doz IV PPI (ör. pantoprazol 80 mg bolus); endoskopik yüksek riskli damgada sonrasında 72 saat yüksek doz PPI.');
+  adv.push('Kontrendikasyon yoksa endoskopiden 30–120 dk önce eritromisin 250 mg IV (görüş alanını iyileştirir).');
+  if(v.inr>1.5&&!v.var)adv.push('INR yüksekliği endoskopiyi geciktirmemeli; antikoagülan kullanımına göre geri döndürme planlanır.');
+  const aa=antiAdv(v.anti);if(aa)adv.push(aa);
+  if(g<=1)adv.push('GBS ≤1: hastaneye yatış gerektirmeyebilir (ESGE 2021).');
+  const lines=[`Yatış yeri: ${dispo}`,`Endoskopi zamanlaması: ${timing}`];
+  const note=mkNote('Üst GİS kanama',[
+   ['Hasta',[`${v.age} yaş, ${v.sex==='m'?'erkek':'kadın'}`,[v.hem&&'hematemez',v.mel&&'melena',v.syn&&'senkop'].filter(Boolean).join(', ')&&('Başvuru: '+[v.hem&&'hematemez',v.mel&&'melena',v.syn&&'senkop'].filter(Boolean).join(', ')),v.var&&'Varis kanaması şüphesi (siroz/portal hipertansiyon bulguları)',v.anti&&v.anti!=='none'&&('Antitrombotik: '+antiOpts.find(o=>o[0]===v.anti)[1])]],
+   ['Vital / laboratuvar',[`Nabız ${n1(v.hr)}/dk, SKB ${n1(v.sbp)} mmHg, şok indeksi ${fx(si,2)}`,`Hb ${n1(v.hb)} g/dL, BUN ${n1(v.bun)} mg/dL, INR ${fx(v.inr,2)}, albümin ${n1(v.alb)} g/dL`]],
+   ['Skorlar',[`Glasgow-Blatchford: ${g}`,`Rockall (klinik): ${pre}${full!=null?` · tam Rockall: ${full}`:''}`,`AIMS65: ${aims}`]],
+   ['Değerlendirme',[`${unstable?'Hemodinamik instabil ':''}${v.var?'varis kaynaklı olası ':''}üst GİS kanama; risk ${level==='high'?'yüksek':level==='low'?'düşük':'orta'}.`,`Önerilen yatış yeri: ${dispo}.`,`Endoskopi: ${timing}.`]],
+   ['Öneriler',adv]]);
+  return {title:unstable?'Hemodinamik instabil üst GİS kanama':level==='high'?'Yüksek riskli üst GİS kanama':level==='low'?'Düşük riskli üst GİS kanama':'Orta riskli üst GİS kanama',level,pill:dispo,tiles,lines,advice:adv,note}},
+ ref:'Blatchford O ve ark. Lancet 2000;356:1318–21. Rockall TA ve ark. Gut 1996;38:316–21. Saltzman JR ve ark. GIE 2011;74:1215–24. Gralnek IM ve ark. ESGE Kılavuzu. Endoscopy 2021;53:300–32. Baveno VII 2022.'});
+
+/* ---------------- Alt GİS kanama ---------------- */
+add({id:'k_lgib',cat:'consult',grp:'GİS kanama',name:'Alt GİS kanama konsültasyonu',short:'Oakland · şok indeksi',tags:'alt gis kanama oakland hematokezya',
+ desc:'Oakland skoru ve şok indeksi ile güvenli taburculuk, yatış ve BT anjiyografi kararı (BSG 2019).',
+ inputs:[sec('Klinik'),f('age'),f('sex'),{k:'prev',l:'Daha önce alt GİS kanama nedeniyle yatış',t:'chk'},{k:'dre',l:'Rektal tuşede kan',t:'chk'},f('hr'),f('sbp'),{k:'anti',l:'Antitrombotik ilaç',t:'sel',opt:1,o:antiOpts},sec('Laboratuvar'),f('hb'),f('bun',{opt:1,h:'BUN/kreatinin oranı üst GİS kaynağını düşündürebilir'}),f('cr',{opt:1})],
+ calc(v){const hbl=v.hb*10;let o=(v.age<40?0:v.age<70?1:2)+(v.sex==='m'?1:0)+(v.prev?1:0)+(v.dre?1:0)+(v.hr<70?0:v.hr<90?1:v.hr<110?2:3);
+  o+=v.sbp<90?5:v.sbp<120?4:v.sbp<130?3:v.sbp<160?2:0;o+=hbl<70?22:hbl<90?17:hbl<110?13:hbl<130?8:hbl<160?4:0;
+  const si=v.hr/v.sbp,unstable=si>1;const lines=[];let dispo,adv=[];
+  if(unstable){dispo='Resüsitasyon + acil BT anjiyografi';adv.push('Şok indeksi >1: resüsitasyon sonrası BT anjiyografi; ekstravazasyon varsa 60 dk içinde kateter anjiyografi/embolizasyon.','BT anjiyografi negatifse üst GİS kaynağı için acil gastroskopi düşünün.')}
+  else if(o<=8){dispo='Güvenli taburculuk';adv.push('Oakland ≤8 ve başka yatış endikasyonu yoksa taburculuk; ayaktan kolonoskopi planlayın.')}
+  else{dispo='Yatış';adv.push('Yatış; bir sonraki uygun listede kolonoskopi (barsak hazırlığı sonrası).')}
+  adv.push(v.hb<8&&false?'':'Restriktif transfüzyon: Hb <7 g/dL (kardiyovasküler hastalıkta <8 g/dL) ise transfüzyon.');
+  const aa=antiAdv(v.anti);if(aa)adv.push(aa.replace('Endoskopi','Kolonoskopi'));
+  if(v.bun!=null&&v.cr!=null&&v.bun/v.cr>30){lines.push(`BUN/kreatinin = ${fx(v.bun/v.cr,0)} (>30): üst GİS kaynağı olasılığı — gastroskopi düşünün.`)}
+  const note=mkNote('Alt GİS kanama',[['Hasta',[`${v.age} yaş, ${v.sex==='m'?'erkek':'kadın'}`,v.prev&&'Önceden alt GİS kanama yatışı',v.dre&&'Rektal tuşede kan',v.anti&&v.anti!=='none'&&('Antitrombotik: '+antiOpts.find(x=>x[0]===v.anti)[1])]],['Vital / laboratuvar',[`Nabız ${n1(v.hr)}/dk, SKB ${n1(v.sbp)} mmHg, şok indeksi ${fx(si,2)}`,`Hb ${n1(v.hb)} g/dL`]],['Skorlar',[`Oakland: ${o}`]],['Değerlendirme',[`${unstable?'Hemodinamik instabil':'Stabil'} alt GİS kanama; öneri: ${dispo}.`]],['Öneriler',adv.concat(lines)]]);
+  return {score:o,unit:'Oakland',title:dispo,level:unstable?'high':o<=8?'low':'mid',pill:unstable?'Unstabil':o<=8?'%95 olasılıkla güvenli taburculuk':'Yatış',tiles:[{label:'Oakland',value:o,level:o<=8?'low':'mid'},{label:'Şok indeksi',value:fx(si,2),level:si>1?'high':si>0.8?'mid':'low'}],lines,advice:adv,note}},
+ ref:'Oakland K ve ark. Lancet Gastroenterol Hepatol 2017;2:635–43. Oakland K ve ark. BSG Alt GİS Kanama Kılavuzu. Gut 2019;68:776–89.'});
+
+/* ---------------- Akut pankreatit ---------------- */
+add({id:'k_ap',cat:'consult',grp:'Pankreatobiliyer',name:'Akut pankreatit konsültasyonu',short:'Tanı · BISAP · Marshall · Atlanta',tags:'akut pankreatit konsültasyon bisap marshall sıvı',
+ desc:'Revize Atlanta tanı kriterleri, BISAP, modifiye Marshall organ yetmezliği; sıvı, beslenme, ERCP ve kolesistektomi önerileri.',
+ inputs:[sec('Tanı (en az 2)'),{k:'d1',l:'Tipik karın ağrısı (epigastrik, sırta yayılan)',t:'chk'},{k:'d2',l:'Lipaz veya amilaz ≥3 × ÜSD',t:'chk'},{k:'d3',l:'Görüntülemede akut pankreatit bulgusu',t:'chk'},
+  {k:'et',l:'Olası etiyoloji',t:'sel',o:[['bil','Biliyer'],['alc','Alkol'],['tg','Hipertrigliseridemi'],['ercp','ERCP sonrası'],['drug','İlaç'],['oth','Diğer / idiyopatik']]},
+  sec('BISAP'),f('bun'),{k:'ment',l:'Bilinç bozukluğu (GKS <15)',t:'chk',sh:1},{k:'sirs',l:'SIRS (≥2 kriter)',t:'chk',sh:1},f('age'),{k:'pleural',l:'Plevral efüzyon',t:'chk',sh:1},
+  sec('Organ fonksiyonu (Marshall)'),f('pf'),f('cr'),{k:'cvm',l:'Kardiyovasküler',t:'sel',sh:1,o:[[0,'SKB >90 mmHg'],[1,'SKB <90, sıvıya yanıtlı'],[2,'SKB <90, sıvıya yanıtsız'],[3,'SKB <90, pH <7,3'],[4,'SKB <90, pH <7,2']]},
+  sec('Ek bilgiler'),{k:'chol',l:'Eşlik eden akut kolanjit bulguları',t:'chk'},{k:'tg',l:'Trigliserid',t:'num',u:U.tg,opt:1},{k:'wt',l:'Vücut ağırlığı (sıvı hesabı için)',t:'num',u:'kg',opt:1},{k:'hypo',l:'Hipovolemi bulgusu',t:'chk'}],
+ calc(v){const dx=cnt(v,['d1','d2','d3']);const b=X.bisap(v);const m=X.marshall(v);const ms=m.r+m.k+m.cv;
+  const lvl=m.of?'high':b>=3?'mid':'low';const etn={bil:'biliyer',alc:'alkol',tg:'hipertrigliseridemi',ercp:'ERCP sonrası',drug:'ilaç',oth:'diğer/idiyopatik'}[v.et];
+  const adv=[];
+  if(v.wt!=null){adv.push(`Sıvı (WATERFALL, orta düzey hedefe yönelik): Ringer laktat ${v.hypo?`10 mL/kg bolus (${Math.round(v.wt*10)} mL), ardından `:''}1,5 mL/kg/saat (${Math.round(v.wt*1.5)} mL/saat); 3., 12., 24., 48. ve 72. saatte yeniden değerlendirme, sıvı yüklenmesinden kaçının.`)}
+  else adv.push('Sıvı (WATERFALL): Ringer laktat 1,5 mL/kg/saat (hipovolemide 10 mL/kg bolus); sık yeniden değerlendirme, agresif sıvıdan kaçının.');
+  adv.push('Analjezi (opioid dahil multimodal); tolere edildiğinde 24–72 saat içinde erken oral beslenme, oral alamazsa enteral (nazogastrik/nazojejunal).','Profilaktik antibiyotik önerilmez; enfekte nekroz şüphesinde (genellikle >7–10. gün) antibiyotik.');
+  if(v.chol)adv.push('Eşlik eden kolanjit: 24 saat içinde ERCP (merkezde yoksa ERCP yapılabilen merkeze sevk).');else if(v.et==='bil')adv.push('Kolanjit yoksa rutin acil ERCP önerilmez; persistan biliyer obstrüksiyonda ERCP/EUS.');
+  if(v.et==='bil')adv.push(m.of||b>=3?'Biliyer ağır pankreatitte peripankreatik koleksiyonlar gerilediğinde/6 hafta sonra kolesistektomi.':'Hafif biliyer pankreatitte aynı yatışta kolesistektomi.');
+  if(v.et==='tg'||(v.tg!=null&&v.tg>=1000))adv.push('Trigliserid ≥1000 mg/dL: insülin–dekstroz infüzyonu; seçilmiş ağır olguda plazmaferez.');
+  adv.push('İlk 72 saatte rutin kontrastlı BT gerekmez (tanı belirsiz veya klinik kötüleşme hariç).');
+  if(m.of)adv.push('Organ yetmezliği: yoğun bakım değerlendirmesi; 48 saati aşarsa ağır akut pankreatit (Revize Atlanta).');else if(b>=3)adv.push('BISAP ≥3: yüksek bağımlılık ünitesinde yakın izlem.');
+  const lines=[dx>=2?'Revize Atlanta tanı kriterleri karşılanıyor.':`Tanı kriterleri: ${dx}/3 — akut pankreatit tanısı için en az 2 gerekir.`];
+  const note=mkNote('Akut pankreatit',[['Tanı',[`Atlanta kriterleri ${dx}/3 (${[v.d1&&'tipik ağrı',v.d2&&'lipaz/amilaz ≥3×ÜSD',v.d3&&'görüntüleme'].filter(Boolean).join(', ')||'—'})`,`Olası etiyoloji: ${etn}`,v.chol&&'Eşlik eden kolanjit bulguları',v.tg!=null&&`Trigliserid ${n1(v.tg)} mg/dL`]],['Skorlar',[`BISAP: ${b}/5`,`Modifiye Marshall: solunum ${m.r}, böbrek ${m.k}, KV ${m.cv} → ${m.of?'organ yetmezliği VAR':'organ yetmezliği yok'}`]],['Değerlendirme',[`${dx>=2?'Akut pankreatit':'Akut pankreatit şüphesi'}; ${m.of?'organ yetmezliği mevcut — ağır/orta-ağır seyir riski':b>=3?'ağır seyir riski artmış':'hafif seyir öngörülüyor'}.`]],['Öneriler',adv]]);
+  return {title:dx>=2?(m.of?'Akut pankreatit — organ yetmezliği mevcut':b>=3?'Akut pankreatit — ağır seyir riski':'Akut pankreatit — hafif seyir öngörülüyor'):'Tanı kriterleri yetersiz',level:lvl,pill:m.of?'Yoğun bakım değerlendirmesi':b>=3?'Yakın izlem':'Servis',
+   tiles:[{label:'Tanı kriteri',value:dx+'/3',level:dx>=2?'info':'mid'},{label:'BISAP',value:b,level:b>=3?'high':b===2?'mid':'low'},{label:'Marshall',value:ms,level:m.of?'high':'low',sub:m.of?'Organ yetmezliği':'OY yok'}],lines,advice:adv,note}},
+ ref:'Banks PA ve ark. Gut 2013;62:102–11. Tenner S ve ark. ACG Kılavuzu. Am J Gastroenterol 2024;119:419–37. de-Madaria E ve ark. WATERFALL. NEJM 2022;387:989–1000.'});
+
+/* ---------------- Akut kolanjit ---------------- */
+const dysf=[['o1','Kardiyovasküler: hipotansiyon — dopamin ≥5 µg/kg/dk veya herhangi doz norepinefrin'],['o2','Nörolojik: bilinç bozukluğu'],['o3','Solunum: PaO₂/FiO₂ <300'],['o4','Böbrek: oligüri veya kreatinin >2 mg/dL'],['o5','Karaciğer: PT-INR >1,5'],['o6','Hematolojik: trombosit <100.000/µL']];
+add({id:'k_chol',cat:'consult',grp:'Pankreatobiliyer',name:'Akut kolanjit konsültasyonu',short:'Tokyo 2018 tanı ve derece',tags:'akut kolanjit tokyo tg18 ercp drenaj',
+ desc:'Tokyo 2018 (TG18) tanı kriterleri, ciddiyet derecesi, antibiyotik ve biliyer drenaj zamanlaması.',
+ inputs:[sec('A — Sistemik inflamasyon'),{k:'a1',l:'Ateş >38 °C ve/veya titreme',t:'chk'},{k:'a2',l:'İnflamatuvar yanıt: lökosit <4.000 veya >10.000, CRP ≥1 mg/dL',t:'chk'},
+  sec('B — Kolestaz'),{k:'b1',l:'Sarılık (total bilirübin ≥2 mg/dL)',t:'chk'},{k:'b2',l:'Anormal KC testleri (ALP, GGT, AST, ALT >1,5 × ÜSD)',t:'chk'},
+  sec('C — Görüntüleme'),{k:'c1',l:'Safra yolu dilatasyonu',t:'chk'},{k:'c2',l:'Etiyolojiye ait bulgu (taş, darlık, stent vb.)',t:'chk'},
+  sec('Derece III — organ/sistem disfonksiyonu'),...dysf.map(x=>({k:x[0],l:x[1],t:'chk'})),
+  sec('Derece II kriterleri (en az 2)'),{k:'g1',l:'Lökosit >12.000 veya <4.000/µL',t:'chk'},{k:'g2',l:'Ateş ≥39 °C',t:'chk'},{k:'g3',l:'Yaş ≥75',t:'chk'},{k:'g4',l:'Total bilirübin ≥5 mg/dL',t:'chk'},{k:'g5',l:'Hipoalbüminemi (<0,7 × alt sınır)',t:'chk'},
+  sec('Ek'),{k:'ercp',l:'Merkezde ERCP olanağı var',t:'sel',opt:1,o:[[1,'Var'],[0,'Yok (sevk gerekir)']]}],
+ calc(v){const A=v.a1||v.a2,B=v.b1||v.b2,Cc=v.c1||v.c2;const dx=A&&B&&Cc?'Kesin':(A&&(B||Cc))?'Şüpheli':'Kriterler yetersiz';
+  const o=cnt(v,dysf.map(x=>x[0])),g=cnt(v,['g1','g2','g3','g4','g5']);const gr=o?3:g>=2?2:1;
+  const adv=['Kan kültürleri (ve drenajda safra kültürü) alın; ilk 1 saat içinde (septik şokta hemen) ampirik antibiyotik.'];
+  adv.push(gr===1?'Antibiyotik (toplum kaynaklı derece I: ör. seftriakson ± metronidazol, ampisilin-sulbaktam yerel dirence göre); 24 saatte yanıt yoksa biliyer drenaj; etiyolojik tedavi (ERCP ile taş çıkarma, kolesistektomi).':gr===2?'Antibiyotik (ör. piperasilin-tazobaktam veya seftriakson + metronidazol) + erken biliyer drenaj (ERCP; mümkün değilse PTBD).':'Organ desteği (yoğun bakım, vazopressör, ventilasyon) + hemodinami düzelince acil biliyer drenaj; geniş spektrumlu antibiyotik (ör. piperasilin-tazobaktam, karbapenem).');
+  adv.push('Antibiyotik süresi: kaynak kontrolünden sonra 4–7 gün (gram pozitif koklarda bakteremide ≥2 hafta).');
+  if(v.ercp===0)adv.push('Merkezde ERCP yok: derece II–III hastada ERCP yapılabilen merkeze erken sevk; sevk gecikecekse PTBD seçeneğini değerlendirin.');
+  adv.push('Kolanjit, ASGE 2019\'a göre koledok taşı için yüksek risk kriteridir.');
+  const tm={1:'Derece I (hafif)',2:'Derece II (orta)',3:'Derece III (ağır)'}[gr];
+  const note=mkNote('Akut kolanjit',[['Tokyo 2018 tanı',[`A (inflamasyon): ${A?'+':'−'} · B (kolestaz): ${B?'+':'−'} · C (görüntüleme): ${Cc?'+':'−'} → ${dx} akut kolanjit`]],['Ciddiyet',[`${tm}`,o?('Organ disfonksiyonu: '+dysf.filter(x=>v[x[0]]).map(x=>x[1].split(':')[0]).join(', ')):'',g?`Derece II kriteri sayısı: ${g}`:'']],['Öneriler',adv]]);
+  return {score:gr===1?'I':gr===2?'II':'III',unit:'Tokyo derecesi',title:`${dx} akut kolanjit — ${tm}`,level:gr===1?'low':gr===2?'mid':'high',pill:gr===3?'Acil drenaj + organ desteği':gr===2?'Erken drenaj':'Antibiyotik ± drenaj',lines:[`Tanı: ${dx} (kesin: A + B + C; şüpheli: A + B veya C)`],advice:adv,note}},
+ ref:'Kiriyama S ve ark. Tokyo Kılavuzları 2018. J Hepatobiliary Pancreat Sci 2018;25:17–30. Miura F ve ark. a.g.e. 2018;25:31–40.'});
+
+/* ---------------- Akut kolesistit ---------------- */
+add({id:'k_cholecyst',cat:'consult',grp:'Pankreatobiliyer',name:'Akut kolesistit konsültasyonu',short:'Tokyo 2018 tanı, derece ve tedavi akışı',tags:'akut kolesistit tokyo tg18 kolesistektomi perkütan kolesistostomi',
+ desc:'Tokyo 2018 tanı ve ciddiyet kriterleri; Charlson ve ASA ile erken laparoskopik kolesistektomi veya drenaj kararı.',
+ inputs:[sec('A — Lokal inflamasyon'),{k:'a1',l:'Murphy bulgusu',t:'chk'},{k:'a2',l:'Sağ üst kadranda kitle / ağrı / hassasiyet',t:'chk'},sec('B — Sistemik inflamasyon'),{k:'b1',l:'Ateş',t:'chk'},{k:'b2',l:'CRP ve/veya lökosit yüksekliği',t:'chk'},sec('C — Görüntüleme'),{k:'c1',l:'Akut kolesistit ile uyumlu görüntüleme',t:'chk'},
+  sec('Derece III — organ/sistem disfonksiyonu'),...dysf.map(x=>({k:x[0],l:x[1],t:'chk'})),
+  sec('Derece II kriterleri (en az 1)'),{k:'g1',l:'Lökosit >18.000/µL',t:'chk'},{k:'g2',l:'Sağ üst kadranda palpe edilen hassas kitle',t:'chk'},{k:'g3',l:'Şikâyet süresi >72 saat',t:'chk'},{k:'g4',l:'Belirgin lokal inflamasyon (gangrenöz, perikolesistik/hepatik apse, biliyer peritonit, amfizematöz)',t:'chk'},
+  sec('Tedavi kararı için'),{k:'cci',l:'Charlson Komorbidite İndeksi (yaş dahil)',t:'num',opt:1,h:'Cerrahi Risk sekmesinde hesaplayabilirsiniz'},{k:'asa',l:'ASA sınıfı',t:'sel',opt:1,o:[[1,'I'],[2,'II'],[3,'III'],[4,'IV'],[5,'V']]},
+  {k:'fosf',l:'Organ yetmezliği "olumlu" tip (kardiyovasküler veya renal, hızla düzelen)',t:'chk',show:v=>cnt(v,dysf.map(x=>x[0]))>0},{k:'npf',l:'Olumsuz prediktif faktör: sarılık (bilirübin ≥2), nörolojik veya solunum disfonksiyonu',t:'chk',show:v=>cnt(v,dysf.map(x=>x[0]))>0}],
+ calc(v){const A=v.a1||v.a2,B=v.b1||v.b2;const dx=A&&B&&v.c1?'Kesin':A&&B?'Şüpheli':'Kriterler yetersiz';const o=cnt(v,dysf.map(x=>x[0])),g=cnt(v,['g1','g2','g3','g4']);const gr=o?3:g?2:1;
+  const have=v.cci!=null&&v.asa!=null;const fit=have&&v.cci<=5&&v.asa<=2;const adv=[];let plan;
+  if(gr===1){plan=!have?'CCI ve ASA girilirse karar netleşir':fit?'Erken laparoskopik kolesistektomi':'Antibiyotik + destek tedavisi; düzelirse gecikmeli kolesistektomi (cerrahi risk uygunsa)'}
+  else if(gr===2){plan=!have?'CCI ve ASA girilirse karar netleşir':fit?'Deneyimli merkezde erken laparoskopik kolesistektomi':'Antibiyotik ± erken/acil safra kesesi drenajı (perkütan veya EUS), sonra gecikmeli kolesistektomi'}
+  else{const ok3=v.fosf&&!v.npf&&have&&v.cci<=3&&v.asa<=2;plan=ok3?'İleri merkezde, organ desteği ile erken laparoskopik kolesistektomi':'Organ desteği + acil/erken safra kesesi drenajı; gecikmeli kolesistektomi'}
+  adv.push(plan+'.');adv.push('Kan kültürü (derece II–III); antibiyotik: derece I için ör. sefazolin/seftriakson ± metronidazol; derece II–III için piperasilin-tazobaktam vb. — kolesistektomi sonrası derece I–II\'de 24 saat içinde kesilebilir.');
+  if(gr>=2)adv.push('Eşlik eden koledok taşı/kolanjit açısından ASGE risk değerlendirmesi (Konsültasyon sekmesi).');
+  const tm={1:'Derece I (hafif)',2:'Derece II (orta)',3:'Derece III (ağır)'}[gr];
+  const note=mkNote('Akut kolesistit',[['Tokyo 2018 tanı',[`A: ${A?'+':'−'} · B: ${B?'+':'−'} · C: ${v.c1?'+':'−'} → ${dx} akut kolesistit`]],['Ciddiyet',[tm,o?'Organ disfonksiyonu: '+dysf.filter(x=>v[x[0]]).map(x=>x[1].split(':')[0]).join(', '):'']],['Cerrahi risk',[v.cci!=null?`Charlson: ${v.cci}`:'',v.asa!=null?`ASA: ${['','I','II','III','IV','V'][v.asa]}`:'']],['Öneriler',adv]]);
+  return {score:gr===1?'I':gr===2?'II':'III',unit:'Tokyo derecesi',title:`${dx} akut kolesistit — ${tm}`,level:gr===1?'low':gr===2?'mid':'high',pill:plan,advice:adv,note,lines:['Kesin tanı: A + B + C; şüpheli: A + B']}},
+ ref:'Yokoe M ve ark. TG18. J Hepatobiliary Pancreat Sci 2018;25:41–54. Okamoto K ve ark. TG18 akış şeması. a.g.e. 2018;25:55–72.'});
+
+/* ---------------- Koledok taşı riski ---------------- */
+add({id:'k_cbd',cat:'consult',grp:'Pankreatobiliyer',name:'Koledok taşı olasılığı (ASGE 2019)',short:'ERCP / EUS-MRKP / doğrudan kolesistektomi',tags:'koledok taşı koledokolitiazis asge ercp eus mrkp',
+ desc:'Semptomatik kolelitiazisli hastada koledok taşı olasılığı ve tanısal–tedavi stratejisi.',
+ inputs:[{k:'st',l:'USG veya kesitsel görüntülemede koledok taşı',t:'chk'},{k:'ch',l:'Akut kolanjit (klinik)',t:'chk'},f('bili'),{k:'cbd',l:'Koledok çapı (USG/BT)',t:'num',u:'mm'},{k:'gb',l:'Safra kesesi',t:'sel',d:'in',o:[['in','Yerinde'],['out','Kolesistektomi yapılmış']]},{k:'lft',l:'Bilirübin dışında anormal KC testleri (ALP, GGT, ALT, AST)',t:'chk'},f('age'),{k:'ercp',l:'Merkezde ERCP olanağı',t:'sel',opt:1,o:[[1,'Var'],[0,'Yok (sevk gerekir)']]}],
+ calc(v){const lim=v.gb==='in'?6:8;const dil=v.cbd>lim;const abn=v.lft||v.bili>1.2;let r,lvl,adv;
+  if(v.st||v.ch||(v.bili>4&&dil)){r='Yüksek olasılık (>%50)';lvl='high';adv=['Doğrudan ERCP (preoperatif) veya deneyimli merkezde laparoskopik koledok eksplorasyonu ya da intraoperatif ERCP.']}
+  else if(abn||v.age>55||dil){r='Orta olasılık (%10–50)';lvl='mid';adv=['EUS veya MRKP ile doğrulama (ya da laparoskopik intraoperatif kolanjiyografi/USG); taş saptanırsa ERCP.']}
+  else{r='Düşük olasılık (<%10)';lvl='low';adv=['Ek test olmadan kolesistektomi.']}
+  if(lvl==='high'&&v.ercp===0)adv.push('Merkezde ERCP olanağı yok: ERCP yapılabilen merkeze sevk; kolanjit varsa sevk acil planlanmalı.');
+  if(v.ch)adv.push('Kolanjit: Tokyo 2018 derecesine göre drenaj zamanlaması (Akut kolanjit konsültasyonu).');
+  const lines=[`Koledok dilatasyonu eşiği: >${lim} mm (${v.gb==='in'?'safra kesesi yerinde':'kolesistektomi sonrası'}) → ${dil?'dilate':'normal'}`,'Yüksek: görüntülemede taş, kolanjit veya bilirübin >4 mg/dL + dilate koledok · Orta: anormal KC testleri, yaş >55 veya dilate koledok'];
+  const note=mkNote('Koledok taşı olasılığı',[['Bulgular',[v.st&&'Görüntülemede koledok taşı',v.ch&&'Akut kolanjit',`Bilirübin ${n1(v.bili)} mg/dL, koledok ${n1(v.cbd)} mm (${dil?'dilate':'normal'})`,abn&&'Anormal KC testleri',`Yaş ${v.age}`]],['Değerlendirme',[`ASGE 2019: ${r}`]],['Öneriler',adv]]);
+  return {title:r,level:lvl,pill:{high:'ERCP',mid:'EUS / MRKP',low:'Kolesistektomi'}[lvl],lines,advice:adv,note}},
+ ref:'Buxbaum JL ve ark. ASGE Kılavuzu. Gastrointest Endosc 2019;89:1075–105. Manes G ve ark. ESGE Kılavuzu. Endoscopy 2019;51:472–91.'});
+
+/* ---------------- Akut karaciğer yetmezliği ---------------- */
+add({id:'k_alf',cat:'consult',grp:'Karaciğer',name:'Akut karaciğer yetmezliği konsültasyonu',short:'Tanım · King\'s College · Clichy · O\'Grady',tags:'akut karaciğer yetmezliği alf kings college clichy nakil parasetamol asetaminofen nac',
+ desc:'Akut karaciğer yetmezliği tanımı, O\'Grady alt tipi, King\'s College ve Clichy nakil kriterleri ile yönetim önerileri.',
+ inputs:[sec('Tanım'),f('inr'),{k:'heg5',l:'Hepatik ensefalopati (West Haven)',t:'sel',o:[[0,'Yok'],[1,'Evre 1'],[2,'Evre 2'],[3,'Evre 3'],[4,'Evre 4']]},{k:'nocirr',l:'Önceden bilinen kronik karaciğer hastalığı / siroz YOK',t:'chk',d:true},{k:'days',l:'Sarılıktan ensefalopatiye süre',t:'num',u:'gün',opt:1},
+  {k:'et',l:'Etiyoloji',t:'sel',o:[['apap','Parasetamol (asetaminofen)'],['hav','Hepatit A / E'],['hbv','Hepatit B'],['dili','İdiyosenkratik ilaç (DILI)'],['aih','Otoimmün hepatit'],['wil','Wilson hastalığı'],['bc','Budd-Chiari'],['isch','İskemik hepatit'],['preg','Gebelikle ilişkili'],['unk','Belirsiz (seronegatif)']]},
+  sec('Prognostik kriterler'),f('age'),f('cr'),f('bili'),{k:'ph',l:'Arteriyel pH (resüsitasyon sonrası)',t:'num',opt:1},{k:'lac',l:'Arteriyel laktat (sıvı resüsitasyonu sonrası)',t:'num',u:'mmol/L',opt:1},{k:'fv',l:'Faktör V düzeyi',t:'num',u:'%',opt:1,h:'Clichy kriteri için'},{k:'nh3',l:'Arteriyel amonyak',t:'num',u:'µmol/L',opt:1}],
+ calc(v){const alf=v.inr>=1.5&&v.heg5>=1&&v.nocirr;const ali=v.inr>=1.5&&v.heg5===0;let sub='';if(v.days!=null)sub=v.days<=7?'Hiperakut (≤7 gün)':v.days<=28?'Akut (8–28 gün)':v.days<=84?'Subakut (29 gün–12 hafta)':'>12 hafta (ALF tanımı dışı)';
+  let kcc=false,kccTxt;
+  if(v.et==='apap'){const a=v.ph!=null&&v.ph<7.30;const b=v.inr>6.5&&v.cr>3.4&&v.heg5>=3;const c=v.lac!=null&&v.lac>3.0;kcc=a||b||c;kccTxt=a?'pH <7,30':b?'INR >6,5 + Cr >3,4 + HE evre 3–4':c?'Laktat >3,0 (resüsitasyon sonrası, modifiye)':'karşılanmıyor'}
+  else{const crit=[v.age<10||v.age>40,['dili','unk'].includes(v.et),v.days!=null&&v.days>7,v.inr>3.5,v.bili>17.5];const n=crit.filter(Boolean).length;kcc=v.inr>6.5||n>=3;kccTxt=v.inr>6.5?'INR >6,5':`${n}/5 kriter (≥3 gerekli)`}
+  let clichy=null;if(v.fv!=null)clichy=v.heg5>=3&&(v.age<30?v.fv<20:v.fv<30);
+  const adv=['Yoğun bakıma yatış ve karaciğer nakli merkezi ile erken iletişim/sevk (ensefalopati gelişmeden).','N-asetilsistein: parasetamolde tüm hastalara; parasetamol dışı ALF\'de erken evre (HE 1–2) hastalarda yarar.','Sık glukoz izlemi (hipoglisemi), elektrolit, laktat; sedatiflerden kaçının; stres ülseri profilaksisi; enfeksiyon taraması.','Ensefalopati evre 3–4: entübasyon, intrakraniyal hipertansiyon önlemleri (başı 30°, Na 145–150 mmol/L); amonyak >150–200 µmol/L risklidir.'];
+  const E={hbv:'HBV: entekavir veya tenofovir başlayın.',aih:'Otoimmün hepatit: kortikosteroid (nakil merkezi ile birlikte; 7 günde yanıt yoksa nakil).',wil:'Wilson: nakil tek küratif seçenek; köprü olarak plazmaferez/albümin diyalizi.',bc:'Budd-Chiari: antikoagülasyon, TIPS değerlendirmesi.',preg:'Gebelikle ilişkili (AFLP/HELLP): acil doğum.',isch:'İskemik: kardiyak debiyi optimize edin.',apap:'Parasetamol düzeyi, NAC protokolü; kasıtlı alımda psikiyatri değerlendirmesi.'}[v.et];if(E)adv.push(E);if(v.et==='unk'||v.et==='dili')adv.push('HSV PCR (şüphede ampirik asiklovir), seruloplazmin/idrar bakırı, otoantikorlar, Doppler USG.');
+  const tiles=[{label:'King\'s College',value:kcc?'Pozitif':'Negatif',level:kcc?'high':'low',sub:kccTxt}];if(clichy!=null)tiles.push({label:'Clichy',value:clichy?'Pozitif':'Negatif',level:clichy?'high':'low'});if(v.nh3!=null)tiles.push({label:'Amonyak',value:fx(v.nh3,0),level:v.nh3>200?'high':v.nh3>150?'mid':'low',sub:'µmol/L'});
+  const title=alf?'Akut karaciğer yetmezliği'+(sub?` — ${sub.split(' (')[0].toLowerCase()}`:''):ali?'Akut karaciğer hasarı (ensefalopati yok)':v.inr<1.5?'ALF kriteri yok (INR <1,5)':'Kronik hastalık zemininde — ACLF açısından değerlendirin';
+  const note=mkNote('Akut karaciğer yetmezliği',[['Tanım',[`INR ${fx(v.inr,2)}, HE evre ${v.heg5}, ${v.nocirr?'bilinen kronik karaciğer hastalığı yok':'kronik karaciğer hastalığı var'}`,sub&&`Seyir: ${sub}`,`Etiyoloji: ${{apap:'parasetamol',hav:'hepatit A/E',hbv:'hepatit B',dili:'idiyosenkratik ilaç',aih:'otoimmün hepatit',wil:'Wilson',bc:'Budd-Chiari',isch:'iskemik',preg:'gebelik',unk:'belirsiz'}[v.et]}`]],['Prognoz',[`King's College: ${kcc?'POZİTİF':'negatif'} (${kccTxt})`,clichy!=null&&`Clichy: ${clichy?'POZİTİF':'negatif'} (faktör V %${fx(v.fv,0)})`]],['Değerlendirme',[title+'.',kcc||clichy?'Acil karaciğer nakli listelemesi için nakil merkezine sevk önerilir.':'Nakil kriterleri şu an karşılanmıyor; seri değerlendirme.']],['Öneriler',adv]]);
+  return {title,level:alf?(kcc||clichy?'high':'mid'):ali?'mid':'low',pill:kcc||clichy?'Acil nakil değerlendirmesi':alf?'Yoğun bakım + nakil merkezi':'İzlem',tiles,lines:['ALF: INR ≥1,5 + herhangi bir evre ensefalopati, önceden siroz yok, süre <26 hafta (Wilson, dikey HBV, OİH sirozda da dahil edilebilir).','Parasetamol dışı King\'s College kriterleri: yaş <10 veya >40; etiyoloji DILI/belirsiz; sarılık–HE >7 gün; INR >3,5; bilirübin >17,5 mg/dL.'],advice:adv,note}},
+ ref:'O\'Grady JG ve ark. Gastroenterology 1989;97:439–45. Bernal W ve ark. Lancet 2002;359:558–63. EASL ALF Kılavuzu. J Hepatol 2017;66:1047–81.'});
+
+/* ---------------- Sirozda cerrahi risk ---------------- */
+add({id:'k_cirsurg',cat:'consult',grp:'Karaciğer',name:'Siroz hastasında cerrahi risk',short:'Child-Pugh · MELD · Mayo · VOCAL-Penn',tags:'siroz cerrahi risk mayo vocal penn perioperatif child meld',
+ desc:'Sirozlu hastada non-hepatik cerrahi öncesi risk: Child-Pugh, MELD-Na, MELD 3.0, Mayo risk eşdeğeri ve uzman önerileri. Bireysel mortalite için VOCAL-Penn ve Mayo hesaplayıcı bağlantıları.',
+ inputs:[sec('Karaciğer fonksiyonu'),f('bili'),f('alb'),f('inr'),f('cr'),f('na'),f('sex'),f('dial'),f('asc'),f('he'),sec('Hasta ve cerrahi'),f('age'),{k:'asa',l:'ASA sınıfı',t:'sel',o:[[1,'I'],[2,'II'],[3,'III'],[4,'IV'],[5,'V']]},
+  {k:'st',l:'Cerrahi tipi',t:'sel',o:[['minor','Minör / yüzeyel'],['wall','Karın duvarı (herni)'],['lap','Laparoskopik abdominal'],['open','Açık abdominal'],['vasc','Vasküler'],['ortho','Majör ortopedik'],['card','Kardiyak / torasik']]},{k:'em',l:'Acil cerrahi',t:'chk'},f('plt',{opt:1})],
+ calc(v){const cp=X.childPugh(v);const m=X.meld(v);const mn=X.meldNa(v,m);const m3=X.meld3(v);const mm=mn!=null?mn:m;const adj=mm+(v.age>70?3:0)+(v.asa>=4?5.5:0);
+  const hiSurg=['open','card','vasc'].includes(v.st);let lvl;
+  if(cp.cls==='C'||mm>15)lvl='high';else if(cp.cls==='B'||mm>=10||(hiSurg&&v.em))lvl='mid';else lvl='low';
+  const adv=[];
+  if(lvl==='high')adv.push('Yüksek risk: elektif cerrahiden kaçının; zorunluysa nakil merkezinde, nakil değerlendirmesi ile birlikte planlayın.');
+  else if(lvl==='mid')adv.push('Orta risk: elektif cerrahi optimizasyon sonrası deneyimli merkezde; minimal invaziv yaklaşım tercih edilmeli; nakil değerlendirmesi düşünülebilir.');
+  else adv.push('Düşük risk: optimizasyon sonrası cerrahi genellikle kabul edilebilir.');
+  adv.push('Preop optimizasyon: asit kontrolü (gerekirse preop parasentez; seçilmiş hastada TIPS), ensefalopati tedavisi, beslenme desteği, alkol bırakma, böbrek fonksiyonu ve elektrolit düzeltmesi.','INR\'yi profilaktik TDP ile düzeltmeyin; kanama riskini viskoelastik testlerle değerlendirin.','Bireysel 30/90/180 gün mortalite ve dekompansasyon tahmini için VOCAL-Penn skoru (cerrahi tipini de içerir; Mayo skoruna göre daha iyi kalibrasyon) kullanılabilir.');
+  if(v.em)adv.push('Acil cerrahi mortaliteyi belirgin artırır; mümkünse kurtarıcı girişimi minimal tutun.');
+  const tiles=[{label:'Child-Pugh',value:cp.cls+' ('+cp.s+')',level:cp.cls==='A'?'low':cp.cls==='B'?'mid':'high',sub:{A:'~%10',B:'~%30',C:'%76–82'}[cp.cls]+' tarihsel'},{label:'MELD-Na',value:mn!=null?mn:'—',level:mm<10?'low':mm<=15?'mid':'high'},{label:'MELD 3.0',value:m3!=null?m3:'—',level:m3==null?'info':m3<10?'low':m3<=15?'mid':'high'},{label:'Mayo eşdeğer MELD',value:fx(adj,1),level:adj<10?'low':adj<=15?'mid':'high',sub:'yaş >70 +3, ASA IV +5,5'}];
+  const stn={minor:'minör/yüzeyel',wall:'karın duvarı',lap:'laparoskopik abdominal',open:'açık abdominal',vasc:'vasküler',ortho:'majör ortopedik',card:'kardiyak/torasik'}[v.st];
+  const note=mkNote('Sirozda cerrahi risk',[['Hasta',[`${v.age} yaş, ASA ${['','I','II','III','IV','V'][v.asa]}, planlanan: ${stn} cerrahi${v.em?' (ACİL)':''}`]],['Karaciğer',[`Child-Pugh ${cp.cls} (${cp.s})`,`MELD ${m}${mn!=null?`, MELD-Na ${mn}`:''}${m3!=null?`, MELD 3.0 ${m3}`:''}`,`Bilirübin ${n1(v.bili)} mg/dL, albümin ${n1(v.alb)} g/dL, INR ${fx(v.inr,2)}, kreatinin ${fx(v.cr,2)} mg/dL, Na ${n1(v.na)}`]],['Değerlendirme',[`Perioperatif risk: ${{low:'düşük',mid:'orta',high:'yüksek'}[lvl]}.`]],['Öneriler',adv]]);
+  return {title:{low:'Düşük perioperatif risk',mid:'Orta perioperatif risk',high:'Yüksek perioperatif risk'}[lvl],level:lvl,pill:{low:'Cerrahi kabul edilebilir',mid:'Optimizasyon + deneyimli merkez',high:'Elektif cerrahiden kaçının'}[lvl],tiles,
+   lines:['Yaygın kullanılan eşikler: MELD <10 düşük, 10–15 orta, >15 yüksek risk (elektif cerrahiden kaçınılmalı).','Mayo modeli (Teh 2007): yaş >70 ve ASA IV, MELD\'e sırasıyla ~3 ve ~5,5 puan eklenmesine eşdeğer risk getirir; kesin olasılıklar için resmi hesaplayıcıyı kullanın.','Yüksek riskli cerrahi tipleri: açık abdominal, kardiyak/torasik, vasküler; karın duvarı ve laparoskopik girişimler daha düşük risklidir.'],advice:adv,note}},
+ ref:'Northup PG ve ark. AGA Klinik Uygulama Güncellemesi: sirozda cerrahi risk ve perioperatif yönetim. Clin Gastroenterol Hepatol 2019;17:595–606. Teh SH ve ark. Gastroenterology 2007;132:1261–9. Mahmud N ve ark. Hepatology 2021;73:204–18 (VOCAL-Penn).',
+ links:[['VOCAL-Penn hesaplayıcısı','https://www.med.upenn.edu/vocalpenn/clinical-tools'],['Mayo postoperatif mortalite hesaplayıcısı','https://www.mayoclinic.org/medical-professionals/transplant-medicine/calculators/post-operative-mortality-risk-in-patients-with-cirrhosis/itt-20434721']]});
+
+})();
+
+</script>
+<script>
+/* ================= GastroSkor uygulama çekirdeği ================= */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SS={get(k,d){try{const x=sessionStorage.getItem('gs_'+k);return x?JSON.parse(x):d}catch(e){return d}},set(k,v){try{sessionStorage.setItem('gs_'+k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const x=localStorage.getItem('gs_'+k);return x?JSON.parse(x):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gs_'+k,JSON.stringify(v))}catch(e){}}};
+
+const S={vals:SS.get('vals',{}),shared:SS.get('shared',{}),units:LS.get('units',{}),report:SS.get('report',[]),patient:SS.get('patient',{}),cat:null,calc:null,q:''};
+function save(){SS.set('vals',S.vals);SS.set('shared',S.shared);LS.set('units',S.units);SS.set('report',S.report);SS.set('patient',S.patient)}
+
+const CATS=window.GS_CATS, CALCS=window.GS_CALCS;
+const byId={}; CALCS.forEach(c=>byId[c.id]=c);
+const catName=id=>(CATS.find(c=>c.id===id)||{}).name||'';
+
+/* ---------- sayı yardımcıları ---------- */
+const num=s=>{if(s===''||s==null)return undefined;const x=parseFloat(String(s).replace(',','.'));return isFinite(x)?x:undefined};
+const unitsOf=inp=>Array.isArray(inp.u)?inp.u:null;
+const uIdx=inp=>{const u=unitsOf(inp);if(!u)return 0;const i=S.units[inp.k]||0;return i<u.length?i:0};
+const uFactor=inp=>{const u=unitsOf(inp);return u?u[uIdx(inp)][1]:1};
+const uLabel=inp=>{const u=unitsOf(inp);return u?u[uIdx(inp)][0]:(inp.u||'')};
+const dispNum=x=>{if(x==null||!isFinite(x))return '';const r=Math.round(x*1000)/1000;return String(r).replace('.',',')};
+
+/* ---------- değer erişimi ---------- */
+function flat(c){const out=[];(c.inputs||[]).forEach(i=>{if(i.t==='grid'){i.rows.forEach((r,ri)=>i.cols.forEach((cl,ci)=>out.push({k:`${i.k}_${ri}_${ci}`,t:'gcell',parent:i,o:cl.o,d:0})))}else out.push(i)});return out}
+function raw(c,inp){let x=inp.sh?S.shared[inp.k]:(S.vals[c.id]||{})[inp.k];if(x===undefined&&inp.d!==undefined)x=inp.d;return x}
+function setRaw(c,inp,x){if(inp.sh){if(x===undefined)delete S.shared[inp.k];else S.shared[inp.k]=x}else{S.vals[c.id]=S.vals[c.id]||{};if(x===undefined)delete S.vals[c.id][inp.k];else S.vals[c.id][inp.k]=x}save()}
+function collect(c){
+  const v={},miss=[],vis={};
+  for(const inp of flat(c)){
+    if(!inp.k)continue;
+    if(inp.show&&!inp.show(v)){vis[inp.k]=false;continue}
+    vis[inp.k]=true;
+    let x=raw(c,inp);
+    if(inp.t==='chk'){v[inp.k]=!!x;continue}
+    if(inp.t==='gcell'){v[inp.k]=x==null?0:x;continue}
+    if(x===undefined||x===null||x===''){if(!inp.opt)miss.push(inp.l);continue}
+    v[inp.k]=x;
+  }
+  return {v,miss,vis};
+}
+
+/* ---------- form çizimi ---------- */
+function optLabel(o){return o[1]}
+function fieldHTML(c,inp){
+  if(inp.t==='sec')return `<div class="sec">${esc(inp.l)}</div>`;
+  if(inp.t==='note')return `<div class="fnote">${inp.l}</div>`;
+  const x=raw(c,inp), hint=inp.h?`<span class="hint">${inp.h}</span>`:'';
+  const opt=inp.opt?'<span class="opt">isteğe bağlı</span>':'';
+  if(inp.t==='chk'){
+    const pts=inp.p!=null?`<em class="pts">${inp.p>0?'+':''}${String(inp.p).replace('.',',')}</em>`:'';
+    return `<div class="field chkf" data-k="${inp.k}"><label class="chk"><input type="checkbox" ${x?'checked':''}><span class="box"></span><span>${esc(inp.l)}${hint}</span>${pts}</label></div>`;
+  }
+  let body='';
+  if(inp.t==='num'){
+    const u=unitsOf(inp);
+    const unit=u?`<select class="unit" aria-label="birim">${u.map((uu,i)=>`<option value="${i}" ${i===uIdx(inp)?'selected':''}>${esc(uu[0])}</option>`).join('')}</select>`:(inp.u?`<span class="unit">${esc(inp.u)}</span>`:'');
+    const val=x==null?'':dispNum(x/uFactor(inp));
+    body=`<div class="numrow"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}" placeholder="${inp.ph||''}">${unit}</div>`;
+  }else if(inp.t==='sel'){
+    const long=inp.o.some(o=>String(o[1]).length>26||o[2]);
+    body=`<div class="opts ${long?'long':''}" role="radiogroup">${inp.o.map((o,i)=>`<button type="button" class="o ${x!==undefined&&x===o[0]?'on':''}" data-i="${i}" role="radio" aria-checked="${x===o[0]}">${esc(o[1])}${o[2]?`<small>${esc(o[2])}</small>`:''}</button>`).join('')}</div>`;
+  }else if(inp.t==='grid'){
+    body=`<div class="gwrap"><table class="gtab"><thead><tr><th></th>${inp.cols.map(cl=>`<th>${esc(cl.l)}</th>`).join('')}</tr></thead><tbody>${inp.rows.map((r,ri)=>`<tr><td>${esc(r)}</td>${inp.cols.map((cl,ci)=>{const kk=`${inp.k}_${ri}_${ci}`;const cv=(S.vals[c.id]||{})[kk]||0;return `<td><select data-gk="${kk}">${cl.o.map(o=>`<option value="${o[0]}" ${o[0]==cv?'selected':''}>${esc(o[1])}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  return `<div class="field" data-k="${inp.k}"><div class="flabel"><span>${esc(inp.l)}${hint}</span>${opt}</div>${body}</div>`;
+}
+
+function bindForm(c,root){
+  const inputs={};(c.inputs||[]).forEach(i=>{if(i.k)inputs[i.k]=i});
+  $$('.field',root).forEach(el=>{
+    const inp=inputs[el.dataset.k];if(!inp)return;
+    if(inp.t==='num'){
+      const ti=$('input',el), us=$('select.unit',el);
+      ti.addEventListener('input',()=>{const n=num(ti.value);ti.classList.toggle('bad',ti.value.trim()!==''&&n===undefined);setRaw(c,inp,n===undefined?undefined:n*uFactor(inp));update(c)});
+      if(us)us.addEventListener('change',()=>{const cur=raw(c,inp);S.units[inp.k]=+us.value;save();if(cur!=null)ti.value=dispNum(cur/uFactor(inp));update(c)});
+    }else if(inp.t==='sel'){
+      $$('.o',el).forEach(b=>b.addEventListener('click',()=>{const o=inp.o[+b.dataset.i];const cur=raw(c,inp);const nv=cur===o[0]?undefined:o[0];setRaw(c,inp,nv);$$('.o',el).forEach(bb=>{const on=nv!==undefined&&inp.o[+bb.dataset.i][0]===nv;bb.classList.toggle('on',on);bb.setAttribute('aria-checked',on)});update(c)}));
+    }else if(inp.t==='chk'){
+      $('input',el).addEventListener('change',e=>{setRaw(c,inp,e.target.checked||undefined);update(c)});
+    }else if(inp.t==='grid'){
+      $$('select',el).forEach(s=>s.addEventListener('change',()=>{S.vals[c.id]=S.vals[c.id]||{};S.vals[c.id][s.dataset.gk]=+s.value;save();update(c)}));
+    }
+  });
+}
+
+function applyVis(c){const {vis}=collect(c);$$('#form .field').forEach(el=>{const k=el.dataset.k;if(k in vis)el.style.display=vis[k]?'':'none'})}
+
+/* ---------- sonuç ---------- */
+const LVL={low:'Düşük risk',mid:'Orta risk',high:'Yüksek risk',info:'Bilgi'};
+function fmtScore(s){if(typeof s==='number'){return String(Math.round(s*100)/100).replace('.',',')}return s==null?'':String(s)}
+function barHTML(b){
+  const span=b.max-b.min;let prev=b.min;
+  const segs=b.bands.map(([to,l])=>{const w=Math.max(0,(Math.min(to,b.max)-prev)/span*100);prev=Math.min(to,b.max);return `<span class="b-${l}" style="width:${w}%"></span>`}).join('');
+  const pos=Math.max(0,Math.min(100,(b.val-b.min)/span*100));
+  return `<div class="barwrap"><div class="bar">${segs}</div><div class="mark" style="left:${pos}%"></div><div class="barlab"><span>${fmtScore(b.min)}</span><span>${fmtScore(b.max)}</span></div></div>`;
+}
+function compute(c){
+  const {v,miss}=collect(c);
+  if(miss.length&&!c.partial)return {miss,v};
+  try{const r=c.calc(v,miss);if(r&&miss.length&&!r.miss)r.miss=miss;return Object.assign({v},r)}catch(e){console.error(e);return {err:String(e),v}}
+}
+function resultHTML(c,r){
+  if(r.err)return `<div class="res-in"><div class="lbl">Sonuç</div><div class="missing">Hesaplama hatası: ${esc(r.err)}</div></div>`;
+  if(r.miss&&!r.title&&r.score==null&&!r.tiles){
+    return `<div class="res-stripe"></div><div class="res-in"><div class="lbl">Sonuç</div><div class="missing">Hesaplama için eksik alanlar:<br><b>${r.miss.map(esc).join(' · ')}</b></div>${refHTML(c)}</div>`;
+  }
+  const lv=r.level||'info';
+  let h=`<div class="res-stripe"></div><div class="res-in"><div class="lbl">Sonuç</div>`;
+  if(r.score!=null)h+=`<div class="score-row"><span class="score">${esc(fmtScore(r.score))}</span><span class="sunit">${esc(r.unit||'')}</span>${r.pill!==false?`<span class="pill">${esc(r.pill||LVL[lv])}</span>`:''}</div>`;
+  else if(r.pill)h+=`<div class="score-row"><span class="pill">${esc(r.pill)}</span></div>`;
+  if(r.title)h+=`<div class="rtitle">${esc(r.title)}</div>`;
+  if(r.bar)h+=barHTML(r.bar);
+  if(r.tiles)h+=`<div class="tiles">${r.tiles.map(t=>`<div class="tile lv-${t.level||'info'}"><div class="tl">${esc(t.label)}</div><div class="tv">${esc(fmtScore(t.value))}</div>${t.sub?`<div class="ts">${esc(t.sub)}</div>`:''}</div>`).join('')}</div>`;
+  if(r.lines&&r.lines.length)h+=`<ul class="rlines">${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+  if(r.warn)h+=`<div class="warn">${esc(r.warn)}</div>`;
+  if(r.miss&&r.miss.length)h+=`<div class="missing">Eksik (isteğe bağlı/ek) alanlar: <b>${r.miss.map(esc).join(' · ')}</b></div>`;
+  if(r.advice&&r.advice.length)h+=`<div class="adv"><h4>Öneriler</h4><ul>${r.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`;
+  if(r.note)h+=`<div class="notebox"><h4>Konsültasyon notu</h4><textarea id="noteTa">${esc(r.note)}</textarea><div class="ractions" style="margin-top:8px"><button class="btn sm" id="copyNote">Notu kopyala</button></div></div>`;
+  h+=`<div class="ractions"><button class="btn pri" id="addRep">＋ Rapora ekle</button><button class="btn" id="pdfOne">PDF / Yazdır</button><button class="btn ghost" id="resetCalc">Sıfırla</button></div>`;
+  h+=refHTML(c)+`</div>`;
+  return h;
+}
+function refHTML(c){return c.ref?`<div class="ref"><b>Kaynak:</b> ${c.ref}${c.links?'<br>'+c.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join(' · '):''}</div>`:''}
+
+function update(c){
+  applyVis(c);
+  const r=compute(c);const box=$('#res');if(!box)return;
+  box.className='card res lv-'+(r.level||'info');
+  box.innerHTML=resultHTML(c,r);
+  bindResult(c,r);
+  // mobil alt çubuk
+  const mb=$('#mbar');
+  if(r.score!=null||r.title){$('#mbS').textContent=r.score!=null?fmtScore(r.score):'';$('#mbT').textContent=r.title||r.pill||'';mb.classList.remove('hide')}else{$('#mbS').textContent='';$('#mbT').textContent='Eksik: '+(r.miss||[]).length+' alan';mb.classList.remove('hide')}
+}
+function bindResult(c,r){
+  const a=$('#addRep');if(a)a.onclick=()=>{const sn=snapshot(c);if(!sn)return;const ta=$('#noteTa');if(ta)sn.note=ta.value;S.report.push(sn);save();renderReport();toast('Rapora eklendi')};
+  const p=$('#pdfOne');if(p)p.onclick=()=>{const sn=snapshot(c);if(!sn)return;const ta=$('#noteTa');if(ta)sn.note=ta.value;printItems([sn])};
+  const cp=$('#copyNote');if(cp)cp.onclick=()=>{const t=$('#noteTa').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Not kopyalandı')).catch(()=>{$('#noteTa').select();try{document.execCommand('copy');toast('Not kopyalandı')}catch(e){}})};
+  const rs=$('#resetCalc');if(rs)rs.onclick=()=>{if(!confirm('Bu hesaplayıcıdaki girişler sıfırlansın mı? (Ortak hasta verileri de bu formdan silinir.)'))return;delete S.vals[c.id];(c.inputs||[]).forEach(i=>{if(i.sh)delete S.shared[i.k]});save();openCalc(c.id,true)};
+}
+
+/* ---------- anlık görüntü & yazdırma ---------- */
+function snapshot(c){
+  const r=compute(c);if(r.err||(r.score==null&&!r.title&&!r.tiles))return null;
+  const {v,vis}=collect(c);const rows=[];
+  (c.inputs||[]).forEach(inp=>{
+    if(!inp.k||vis[inp.k]===false)return;
+    if(inp.t==='grid'){inp.rows.forEach((rw,ri)=>{const parts=[];inp.cols.forEach((cl,ci)=>{const x=v[`${inp.k}_${ri}_${ci}`];if(x)parts.push(`${cl.l}: ${x}`)});if(parts.length)rows.push([rw,parts.join(', ')])});return}
+    const x=raw(c,inp);if(x===undefined||x===null||x==='')return;
+    if(inp.t==='chk'){if(x)rows.push([inp.l,'Var']);return}
+    if(inp.t==='num')rows.push([inp.l,dispNum(x/uFactor(inp))+' '+uLabel(inp)]);
+    else if(inp.t==='sel'){const o=inp.o.find(o=>o[0]===x);rows.push([inp.l,o?o[1]:String(x)])}
+  });
+  return {id:c.id,name:c.name,cat:catName(c.cat),time:new Date().toLocaleString('tr-TR'),score:r.score!=null?fmtScore(r.score):'',unit:r.unit||'',title:r.title||'',pill:r.pill||(r.score!=null?LVL[r.level||'info']:''),level:r.level||'info',tiles:(r.tiles||[]).map(t=>({label:t.label,value:fmtScore(t.value),sub:t.sub||''})),lines:r.lines||[],advice:r.advice||[],warn:r.warn||'',note:r.note||'',inputs:rows,ref:(c.ref||'').replace(/<[^>]+>/g,'')};
+}
+function itemHTML(it){
+  let h=`<div class="p-item"><h2>${esc(it.name)}</h2><div class="p-meta">${esc(it.cat)} · ${esc(it.time)}</div>`;
+  h+=`<div class="p-res lv-${it.level}">${it.score!==''?`<b style="font-size:13pt">${esc(it.score)}</b> ${esc(it.unit)}${it.title?' — ':''}`:''}${it.title?`<b>${esc(it.title)}</b>`:''}${it.pill?` <span style="color:#555">(${esc(it.pill)})</span>`:''}</div>`;
+  if(it.tiles&&it.tiles.length)h+=`<table class="p-in"><tbody>${it.tiles.map(t=>`<tr><td class="k">${esc(t.label)}</td><td><b>${esc(t.value)}</b> ${esc(t.sub)}</td></tr>`).join('')}</tbody></table>`;
+  if(it.inputs.length){h+=`<div class="p-sub">Girilen veriler</div><table class="p-in"><tbody>`;const half=it.inputs;h+=half.map(r=>`<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');h+=`</tbody></table>`}
+  if(it.lines.length)h+=`<div class="p-sub">Yorum</div><ul>${it.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+  if(it.warn)h+=`<div style="color:#a3443b;margin-top:4px"><b>Uyarı:</b> ${esc(it.warn)}</div>`;
+  if(it.advice.length&&!it.note)h+=`<div class="p-sub">Öneriler</div><ul>${it.advice.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+  if(it.note)h+=`<div class="p-sub">Konsültasyon notu</div><div class="p-note">${esc(it.note)}</div>`;
+  if(it.ref)h+=`<div class="p-ref">Kaynak: ${esc(it.ref)}</div>`;
+  return h+`</div>`;
+}
+function printItems(items){
+  const p=S.patient, d=new Date().toLocaleString('tr-TR');
+  const pt=[['Hasta',p.name],['Protokol/Dosya',p.no],['Yaş/Cinsiyet',p.agesex],['Klinik/Birim',p.unit],['Hekim',p.dr],['Rapor tarihi',d]];
+  let h=`<div class="p-head"><div><h1>Gastroenteroloji Skor Raporu</h1><small>GastroSkor · klinik karar destek çıktısı</small></div><small>${esc(d)}</small></div>`;
+  h+=`<table class="p-pt"><tbody>`;for(let i=0;i<pt.length;i+=2)h+=`<tr><td class="k">${pt[i][0]}</td><td>${esc(pt[i][1]||'')}</td><td class="k">${pt[i+1][0]}</td><td>${esc(pt[i+1][1]||'')}</td></tr>`;
+  if(p.note)h+=`<tr><td class="k">Tanı / not</td><td colspan="3">${esc(p.note)}</td></tr>`;
+  h+=`</tbody></table>`;
+  h+=items.map(itemHTML).join('');
+  h+=`<div class="p-sign"><div>${esc(p.dr||'Hekim')}<br>İmza</div></div>`;
+  h+=`<div class="p-foot">Bu rapor klinik karar desteği amacıyla oluşturulmuştur; skorlar hasta değerlendirmesinin yerini tutmaz. Kaynak formüller her skorun altında belirtilmiştir.</div>`;
+  $('#print-root').innerHTML=h;
+  const old=document.title;document.title=('GastroSkor '+(p.name||'')+' '+new Date().toISOString().slice(0,10)).trim();
+  setTimeout(()=>{window.print();setTimeout(()=>{document.title=old},500)},60);
+}
+
+/* ---------- rapor çekmecesi ---------- */
+function renderReport(){
+  const n=S.report.length;$('#rcount').textContent=n;$('#rcount').classList.toggle('zero',!n);
+  const L=$('#rlist');
+  L.innerHTML=n?S.report.map((it,i)=>`<div class="ritem"><div class="rt"><b>${esc(it.name)}</b><small>${esc(it.score?it.score+' '+it.unit+' · ':'')}${esc(it.title||it.pill)}</small><br><small>${esc(it.time)}</small></div><button class="btn sm" data-up="${i}" title="Yukarı" ${i?'':'disabled'}>↑</button><button class="btn sm" data-del="${i}" title="Çıkar">✕</button></div>`).join(''):`<div class="empty">Henüz skor eklenmedi. Bir hesaplayıcıda sonuç oluştuğunda “Rapora ekle” düğmesini kullanın.</div>`;
+  $$('[data-del]',L).forEach(b=>b.onclick=()=>{S.report.splice(+b.dataset.del,1);save();renderReport()});
+  $$('[data-up]',L).forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[S.report[i-1],S.report[i]]=[S.report[i],S.report[i-1]];save();renderReport()}});
+  $('#printReport').disabled=!n;
+}
+function openDrawer(on){$('#drawer').classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
+
+/* ---------- gezinme ---------- */
+function renderTabs(){
+  $('#tabs').innerHTML=CATS.map(ct=>`<button class="tab ${S.cat===ct.id&&!S.q?'on':''}" data-cat="${ct.id}">${ct.icon||''}<span>${esc(ct.name)}</span><span class="cnt">${CALCS.filter(c=>c.cat===ct.id).length}</span></button>`).join('');
+  $$('.tab').forEach(b=>b.onclick=()=>{S.q='';$('#q').value='';S.cat=b.dataset.cat;const first=CALCS.find(c=>c.cat===S.cat);location.hash=first?first.id:'';});
+}
+const norm=s=>String(s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+function listFor(){
+  if(S.q){const q=norm(S.q).split(/\s+/).filter(Boolean);return CALCS.filter(c=>{const hay=norm(c.name+' '+(c.short||'')+' '+(c.tags||'')+' '+catName(c.cat));return q.every(w=>hay.includes(w))})}
+  return CALCS.filter(c=>c.cat===S.cat);
+}
+function renderSide(){
+  const list=listFor();
+  let h='';
+  if(S.q){h+=`<h3>Arama: ${list.length} sonuç</h3>`;h+=list.map(c=>`<button class="item ${S.calc===c.id?'on':''}" data-id="${c.id}">${esc(c.name)}<small>${esc(catName(c.cat))}</small></button>`).join('')||'<div class="empty" style="padding:10px">Sonuç yok</div>'}
+  else{
+    const groups={};list.forEach(c=>{(groups[c.grp||'']=groups[c.grp||'']||[]).push(c)});
+    Object.keys(groups).forEach(g=>{if(g)h+=`<h3>${esc(g)}</h3>`;h+=groups[g].map(c=>`<button class="item ${S.calc===c.id?'on':''}" data-id="${c.id}">${esc(c.name)}${c.short?`<small>${esc(c.short)}</small>`:''}</button>`).join('')});
+  }
+  $('#side').innerHTML=h;
+  $$('#side .item').forEach(b=>b.onclick=()=>{location.hash=b.dataset.id});
+}
+function mselectHTML(){
+  const list=listFor();
+  return `<div class="mselect"><select id="msel" aria-label="Skor seç">${S.calc?'':'<option value="">— Skor seçin —</option>'}${list.map(c=>`<option value="${c.id}" ${S.calc===c.id?'selected':''}>${esc(c.name)}${S.q?' · '+esc(catName(c.cat)):''}</option>`).join('')}</select></div>`;
+}
+function bindMsel(){const m=$('#msel');if(m)m.onchange=()=>{if(m.value)location.hash=m.value}}
+
+function renderHome(){
+  S.calc=null;
+  const ct=CATS.find(x=>x.id===S.cat);
+  const list=listFor();
+  $('#main').innerHTML=mselectHTML()+`<div class="home"><div class="head"><div class="cat">${esc(S.q?'Arama':ct?ct.name:'')}</div><h1>${S.q?esc('“'+S.q+'” için sonuçlar'):esc(ct?ct.title||ct.name:'GastroSkor')}</h1><p>${S.q?'':esc(ct&&ct.desc||'')}</p></div><div class="cgrid">${list.map(c=>`<button class="cbtn" data-id="${c.id}"><b>${esc(c.name)}</b><small>${esc(c.desc||'')}</small></button>`).join('')}</div></div>`;
+  $$('.cbtn').forEach(b=>b.onclick=()=>{location.hash=b.dataset.id});bindMsel();
+  $('#mbar').classList.add('hide');document.body.classList.remove('has-mbar');
+}
+function openCalc(id,force){
+  const c=byId[id];if(!c){renderHome();return}
+  if(!S.q)S.cat=c.cat;
+  S.calc=id;renderTabs();renderSide();
+  $('#main').innerHTML=mselectHTML()+`<div class="head"><div class="cat">${esc(catName(c.cat))}${c.grp?' · '+esc(c.grp):''}</div><h1>${esc(c.name)}</h1>${c.desc?`<p>${c.desc}</p>`:''}</div>
+  <div class="grid2"><div class="card form" id="form">${(c.inputs||[]).map(i=>fieldHTML(c,i)).join('')}${c.foot?`<div class="fnote">${c.foot}</div>`:''}</div><div class="card res" id="res"></div></div>`;
+  bindForm(c,$('#form'));bindMsel();update(c);
+  document.body.classList.add('has-mbar');
+  if(!force)window.scrollTo({top:0});
+}
+function route(){
+  const id=decodeURIComponent(location.hash.slice(1));
+  if(id&&byId[id]){openCalc(id)}
+  else if(id&&CATS.find(x=>x.id===id)){S.cat=id;S.calc=null;renderTabs();renderSide();renderHome()}
+  else{if(!S.cat)S.cat=CATS[0].id;renderTabs();renderSide();renderHome()}
+}
+
+/* ---------- tema & olaylar ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;LS.set('theme',t);$('#themeIcon').innerHTML=t==='dark'?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
+
+function init(){
+  const th=LS.get('theme',null)||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(th);
+  $('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  $('#reportBtn').onclick=()=>openDrawer(true);
+  $('#closeDrawer').onclick=$('#scrim').onclick=()=>openDrawer(false);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')openDrawer(false);if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#q').focus()}});
+  $$('[data-p]').forEach(el=>{el.value=S.patient[el.dataset.p]||'';el.addEventListener('input',()=>{S.patient[el.dataset.p]=el.value;save()})});
+  $('#printReport').onclick=()=>{if(S.report.length)printItems(S.report)};
+  $('#clearReport').onclick=()=>{if(S.report.length&&confirm('Rapordaki tüm skorlar silinsin mi?')){S.report=[];save();renderReport()}};
+  $('#clearAll').onclick=()=>{if(confirm('Tüm girişler, hasta bilgileri ve rapor silinsin mi?')){S.vals={};S.shared={};S.report=[];S.patient={};save();$$('[data-p]').forEach(el=>el.value='');renderReport();route();toast('Tüm veriler silindi')}};
+  $('#homeLink').onclick=e=>{e.preventDefault();S.q='';$('#q').value='';location.hash=S.cat||CATS[0].id};
+  $('#mbGo').onclick=()=>{const r=$('#res');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})};
+  let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();renderTabs();renderSide();if(S.q)renderHome();else route()},120)});
+  window.addEventListener('hashchange',route);
+  renderReport();route();
+}
+init();
+})();
+
+</script>
+</body>
+</html>
