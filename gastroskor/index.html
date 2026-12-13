@@ -329,7 +329,7 @@ window.GS_CATS=[
 const ln=Math.log, exp=Math.exp, sqrt=Math.sqrt, log10=Math.log10;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const fx=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d).replace('.',',');
-const pct=(p,d=1)=>fx(p*100,d)+'%';
+const pct=(p,d=1)=>'%'+fx(p*100,d);
 const logistic=x=>1/(1+exp(-x));
 const sum=a=>a.reduce((s,x)=>s+(+x||0),0);
 const yn=b=>b?'var':'yok';
@@ -1286,12 +1286,130 @@ add({id:'k_cirsurg',cat:'consult',grp:'Karaciğer',name:'Siroz hastasında cerra
   adv.push('Preop optimizasyon: asit kontrolü (gerekirse preop parasentez; seçilmiş hastada TIPS), ensefalopati tedavisi, beslenme desteği, alkol bırakma, böbrek fonksiyonu ve elektrolit düzeltmesi.','INR\'yi profilaktik TDP ile düzeltmeyin; kanama riskini viskoelastik testlerle değerlendirin.','Bireysel 30/90/180 gün mortalite ve dekompansasyon tahmini için VOCAL-Penn skoru (cerrahi tipini de içerir; Mayo skoruna göre daha iyi kalibrasyon) kullanılabilir.');
   if(v.em)adv.push('Acil cerrahi mortaliteyi belirgin artırır; mümkünse kurtarıcı girişimi minimal tutun.');
   const tiles=[{label:'Child-Pugh',value:cp.cls+' ('+cp.s+')',level:cp.cls==='A'?'low':cp.cls==='B'?'mid':'high',sub:{A:'~%10',B:'~%30',C:'%76–82'}[cp.cls]+' tarihsel'},{label:'MELD-Na',value:mn!=null?mn:'—',level:mm<10?'low':mm<=15?'mid':'high'},{label:'MELD 3.0',value:m3!=null?m3:'—',level:m3==null?'info':m3<10?'low':m3<=15?'mid':'high'},{label:'Mayo eşdeğer MELD',value:fx(adj,1),level:adj<10?'low':adj<=15?'mid':'high',sub:'yaş >70 +3, ASA IV +5,5'}];
+  const VO=window.GS_VOCAL;if(VO&&VO.obs[v.st]&&v.asa>=2&&v.asa<=4){const o=VO.obs[v.st][v.asa];tiles.push({label:'VOCAL kohortu 90 gün',value:'%'+fx(o[1],1),level:o[1]>=10?'high':o[1]>=4?'mid':'low',sub:`30 gün %${fx(o[0],1)} · gözlenen`})}
   const stn={minor:'minör/yüzeyel',wall:'karın duvarı',lap:'laparoskopik abdominal',open:'açık abdominal',vasc:'vasküler',ortho:'majör ortopedik',card:'kardiyak/torasik'}[v.st];
   const note=mkNote('Sirozda cerrahi risk',[['Hasta',[`${v.age} yaş, ASA ${['','I','II','III','IV','V'][v.asa]}, planlanan: ${stn} cerrahi${v.em?' (ACİL)':''}`]],['Karaciğer',[`Child-Pugh ${cp.cls} (${cp.s})`,`MELD ${m}${mn!=null?`, MELD-Na ${mn}`:''}${m3!=null?`, MELD 3.0 ${m3}`:''}`,`Bilirübin ${n1(v.bili)} mg/dL, albümin ${n1(v.alb)} g/dL, INR ${fx(v.inr,2)}, kreatinin ${fx(v.cr,2)} mg/dL, Na ${n1(v.na)}`]],['Değerlendirme',[`Perioperatif risk: ${{low:'düşük',mid:'orta',high:'yüksek'}[lvl]}.`]],['Öneriler',adv]]);
   return {title:{low:'Düşük perioperatif risk',mid:'Orta perioperatif risk',high:'Yüksek perioperatif risk'}[lvl],level:lvl,pill:{low:'Cerrahi kabul edilebilir',mid:'Optimizasyon + deneyimli merkez',high:'Elektif cerrahiden kaçının'}[lvl],tiles,
-   lines:['Yaygın kullanılan eşikler: MELD <10 düşük, 10–15 orta, >15 yüksek risk (elektif cerrahiden kaçınılmalı).','Mayo modeli (Teh 2007): yaş >70 ve ASA IV, MELD\'e sırasıyla ~3 ve ~5,5 puan eklenmesine eşdeğer risk getirir; kesin olasılıklar için resmi hesaplayıcıyı kullanın.','Yüksek riskli cerrahi tipleri: açık abdominal, kardiyak/torasik, vasküler; karın duvarı ve laparoskopik girişimler daha düşük risklidir.'],advice:adv,note}},
+   lines:['Yaygın kullanılan eşikler: MELD <10 düşük, 10–15 orta, >15 yüksek risk (elektif cerrahiden kaçınılmalı).','Mayo modeli (Teh 2007): yaş >70 ve ASA IV, MELD\'e sırasıyla ~3 ve ~5,5 puan eklenmesine eşdeğer risk getirir; kesin olasılıklar için resmi hesaplayıcıyı kullanın.','Yüksek riskli cerrahi tipleri: açık abdominal, kardiyak/torasik, vasküler; karın duvarı ve laparoskopik girişimler daha düşük risklidir.','Ayrıntılı değerlendirme için Cerrahi Risk → Siroz / karaciğer cerrahisi bölümündeki VOCAL-Penn, Liver Frailty Index, Makuuchi ve sFLR hesaplayıcılarını kullanın.'],advice:adv,note}},
  ref:'Northup PG ve ark. AGA Klinik Uygulama Güncellemesi: sirozda cerrahi risk ve perioperatif yönetim. Clin Gastroenterol Hepatol 2019;17:595–606. Teh SH ve ark. Gastroenterology 2007;132:1261–9. Mahmud N ve ark. Hepatology 2021;73:204–18 (VOCAL-Penn).',
  links:[['VOCAL-Penn hesaplayıcısı','https://www.med.upenn.edu/vocalpenn/clinical-tools'],['Mayo postoperatif mortalite hesaplayıcısı','https://www.mayoclinic.org/medical-professionals/transplant-medicine/calculators/post-operative-mortality-risk-in-patients-with-cirrhosis/itt-20434721']]});
+
+})();
+
+/* ================= GastroSkor — Siroz / karaciğer cerrahisi ve ek cerrahi risk ================= */
+(function(){
+'use strict';
+const {ln,exp,sqrt,clamp,fx,pct,logistic,sum}=window.GS_H;const {F,f,U,sec,note}=window.GS_F;const X=window.GS_X;const C=window.GS_CALCS;const add=o=>C.push(o);
+const cnt=(v,keys)=>keys.filter(k=>v[k]).length;
+const G='Siroz / karaciğer cerrahisi';
+
+/* VOCAL kohortu (Mahmud 2021, Tablo 2): cerrahi kategorisi × ASA → gözlenen 30/90/180 gün mortalite (%) */
+const VOCAL_OBS={lap:{2:[0,0,0,26],3:[0.51,1.80,2.31,389],4:[1.64,1.64,4.92,61]},open:{2:[0,0,0,17],3:[3.54,6.60,9.20,424],4:[12.95,21.88,27.68,224]},wall:{2:[0,0,0,103],3:[0.63,1.67,3.34,958],4:[6.07,10.12,14.57,247]},vasc:{2:[0,0,0,1],3:[1.16,4.07,5.23,344],4:[2.93,6.34,10.24,205]},ortho:{2:[0,0,0,49],3:[1.52,3.70,5.00,920],4:[8.21,16.11,20.06,329]},card:{2:[0,0,0,4],3:[1.86,3.11,5.59,161],4:[6.80,12.40,15.20,250]}};
+const VOCAL_CAT=[['wall','Karın duvarı (inguinal, umbilikal, insizyonel herni)'],['lap','Abdominal — laparoskopik (kolesistektomi, tanısal laparoskopi vb.)'],['open','Abdominal — açık (laparotomi, kolektomi, pankreatektomi vb.)'],['vasc','Vasküler (aort anevrizması, bypass, EVAR, endarterektomi)'],['ortho','Majör ortopedik (diz/kalça artroplastisi, amputasyon, femur boynu)'],['card','Göğüs / kardiyak (lobektomi, CABG, kapak replasmanı)']];
+window.GS_VOCAL={obs:VOCAL_OBS,cat:VOCAL_CAT};
+
+add({id:'vocal',cat:'surgery',grp:G,name:'VOCAL-Penn — sirozda cerrahi mortalite',short:'Cerrahi tipi × ASA, resmi hesaplayıcı',tags:'vocal penn vocal-penn siroz cerrahi mortalite perioperatif',
+ desc:'VOCAL-Penn modelleri; cerrahi kategorisi, ASA, acil endikasyon, MASLD etiyolojisi, obezite, albümin, trombosit, bilirübin ve yaş ile 30/90/180 gün mortalitesini tahmin eder. Modelin spline katsayıları makalede yayımlanmadığından burada geliştirme kohortunda gözlenen mortalite ve risk değiştiricileri gösterilir; bireysel olasılık için aşağıdaki resmi hesaplayıcıyı kullanın.',
+ inputs:[{k:'vc',l:'Cerrahi kategorisi',t:'sel',sh:1,o:VOCAL_CAT},{k:'asa',l:'ASA sınıfı',t:'sel',sh:1,o:[[2,'ASA II'],[3,'ASA III'],[4,'ASA IV']]},
+  sec('Risk değiştiricileri (modeldeki etki yönü)'),{k:'em',l:'Acil cerrahi',t:'chk',sh:1},{k:'nafld',l:'MASLD (NAFLD) sirozu',t:'chk',sh:1},{k:'ob',l:'Obezite (VKİ ≥30)',t:'chk',sh:1},f('bili',{opt:1}),f('alb',{opt:1}),f('plt',{opt:1}),f('age',{opt:1})],
+ foot:'<b>Resmi VOCAL-Penn hesaplayıcısı:</b> <a href="https://www.vocalpennscore.com/" target="_blank" rel="noopener">vocalpennscore.com ↗</a><details style="margin-top:8px"><summary style="cursor:pointer">Hesaplayıcıyı bu sayfada aç</summary><iframe src="https://www.vocalpennscore.com/" title="VOCAL-Penn" loading="lazy" style="width:100%;height:820px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff"></iframe><small style="color:var(--muted)">Sayfa görünmüyorsa site gömülmeye izin vermiyordur; yukarıdaki bağlantıyı kullanın.</small></details>',
+ calc(v){const o=VOCAL_OBS[v.vc][v.asa];const cn=VOCAL_CAT.find(x=>x[0]===v.vc)[1].split(' (')[0];
+  const up=[],down=[];if(v.em)up.push('acil cerrahi (30 gün OR 2,53)');if(v.nafld)up.push('MASLD sirozu (OR 2,29)');if(v.ob)down.push('obezite (VKİ ≥30; 30 gün OR 0,47 — "obezite paradoksu")');else up.push('obezite yokluğu (VKİ <30 daha yüksek risk)');
+  if(v.bili!=null&&v.bili>1.2)up.push(`bilirübin ${fx(v.bili,1)} mg/dL (her 1 mg/dL için 30 gün OR 1,16)`);if(v.alb!=null&&v.alb<3.5)up.push(`düşük albümin (${fx(v.alb,1)} g/dL)`);if(v.plt!=null&&v.plt<100)up.push(`trombositopeni (${fx(v.plt,0)} ×10³/µL; portal hipertansiyon göstergesi)`);if(v.age!=null&&v.age>=70)up.push('ileri yaş');
+  const lv=o[1]>=10?'high':o[1]>=4?'mid':'low';
+  const lines=[`VOCAL kohortunda ${cn}, ASA ${['','','II','III','IV'][v.asa]} (n=${o[3]}) gözlenen mortalite.`];
+  if(o[3]<30)lines.push('Bu alt grupta hasta sayısı çok az; gözlenen oran güvenilir değildir.');
+  if(up.length)lines.push('Riski artıran: '+up.join('; '));if(down.length)lines.push('Riski azaltan: '+down.join('; '));
+  lines.push('Kohort: %97 erkek, %88 Child-Pugh A; Child-Pugh C ve ASA V hastalarda model geçerli değildir.');
+  return {score:'%'+fx(o[0],1),unit:'30 gün (gözlenen)',title:`${cn} cerrahi — ASA ${['','','II','III','IV'][v.asa]}`,level:lv,pill:lv==='high'?'Yüksek riskli kombinasyon':lv==='mid'?'Orta risk':'Görece düşük risk',
+   tiles:[{label:'30 gün',value:'%'+fx(o[0],1),level:o[0]>=5?'high':o[0]>=2?'mid':'low'},{label:'90 gün',value:'%'+fx(o[1],1),level:lv},{label:'180 gün',value:'%'+fx(o[2],1),level:o[2]>=15?'high':o[2]>=6?'mid':'low'}],lines,
+   advice:['Bireysel 30/90/180 gün mortalite ve 90 gün dekompansasyon olasılığını resmi VOCAL-Penn hesaplayıcısı ile hesaplayın ve rapora ekleyin.','Mayo risk skoru güncel kohortlarda mortaliteyi olduğundan yüksek tahmin eder; VOCAL-Penn daha iyi kalibre edilmiştir.']}},
+ ref:'Mahmud N ve ark. Hepatology 2021;73:204–18 (doi:10.1002/hep.31558) — Tablo 2 ve 3. Mahmud N ve ark. Clin Gastroenterol Hepatol 2022 (dekompansasyon modeli).',
+ links:[['VOCAL-Penn resmi hesaplayıcı','https://www.vocalpennscore.com/'],['Makale (Hepatology 2021)','https://doi.org/10.1002/hep.31558']]});
+
+add({id:'lfi',cat:'surgery',grp:G,name:'Liver Frailty Index (LFI)',short:'Sirozda kırılganlık',tags:'lfi liver frailty index kırılganlık el kavrama sandalye denge siroz',
+ desc:'El kavrama gücü, sandalyeden kalkma ve denge testleri ile sirozda fiziksel kırılganlık; nakil listesi ve cerrahi öncesi değerlendirmede kullanılır.',
+ inputs:[f('sex'),{k:'grip',l:'El kavrama gücü (dominant el, 3 ölçüm ortalaması)',t:'num',u:'kg'},{k:'cs',l:'5 kez sandalyeden kalkma süresi',t:'num',u:'sn',h:'Kollar göğüste çapraz; 60 sn içinde tamamlayamazsa 0 girin'},
+  {k:'b1',l:'Denge — yan yana ayak',t:'num',u:'sn (0–10)',d:10},{k:'b2',l:'Denge — yarı tandem',t:'num',u:'sn (0–10)',d:10},{k:'b3',l:'Denge — tandem',t:'num',u:'sn (0–10)',d:10}],
+ calc(v){const z=v.sex==='m'?(v.grip-40)/8.3:(v.grip-24)/5.3;const cps=v.cs>0?5/v.cs:0;const bal=clamp(v.b1,0,10)+clamp(v.b2,0,10)+clamp(v.b3,0,10);
+  const s=-0.330*z-2.529*cps-0.040*bal+6;const lvl=s<3.2?'low':s<4.5?'mid':'high';
+  return {score:fx(s,2),unit:'LFI',title:{low:'Robust (kırılgan değil)',mid:'Ön-kırılgan',high:'Kırılgan'}[lvl],level:lvl,bar:{min:1,max:7,val:s,bands:[[3.2,'low'],[4.5,'mid'],[7,'high']]},
+   lines:[`Cinsiyete göre düzeltilmiş kavrama (z): ${fx(z,2)} · sandalye ${fx(cps,2)} kalkış/sn · denge ${fx(bal,1)} sn`,'<3,2 robust · 3,2–4,4 ön-kırılgan · ≥4,5 kırılgan','Kırılgan sirozlularda bekleme listesi mortalitesi MELD-Na\'dan bağımsız olarak artmıştır.'],
+   advice:lvl==='low'?[]:['Prehabilitasyon: yapılandırılmış egzersiz (aerobik + direnç), 35 kcal/kg/gün enerji ve 1,2–1,5 g/kg/gün protein, gece geç atıştırmalık.','Elektif cerrahi öncesi kırılganlığı yeniden değerlendirin; LFI ≥4,5 ise cerrahi riski artmıştır.']}},
+ ref:'Lai JC ve ark. Hepatology 2017;66:564–74 (doi:10.1002/hep.29219). Wang CW ve ark. Liver Transpl 2019;25:841–7.',links:[['UCSF LFI hesaplayıcısı','https://liverfrailtyindex.ucsf.edu/']]});
+
+add({id:'makuuchi',cat:'surgery',grp:G,name:'Makuuchi kriterleri (ICG-R15)',short:'Güvenli hepatektomi genişliği',tags:'makuuchi icg indosiyanin yeşili r15 hepatektomi rezeksiyon siroz hcc',
+ desc:'Asit, serum bilirübin ve indosiyanin yeşili 15. dakika retansiyonu (ICG-R15) ile sirotik/kronik hastalıklı karaciğerde güvenli rezeksiyon genişliği.',
+ inputs:[{k:'ma',l:'Asit',t:'sel',o:[['no','Yok'],['ctl','Diüretikle kontrol altında'],['un','Kontrol edilemeyen']]},f('bili'),{k:'icg',l:'ICG-R15',t:'num',u:'%',opt:1,h:'Bilirübin ≤1,0 mg/dL ise gerekli'}],
+ calc(v){let t,l,adv;
+  if(v.ma==='un'||v.bili>=2.0){t='Rezeksiyon önerilmez';l='high';adv=['Kontrol edilemeyen asit veya bilirübin ≥2,0 mg/dL: hepatektomi kontrendike; nakil, ablasyon veya lokorejyonel tedavi değerlendirin.']}
+  else if(v.bili>=1.6){t='Yalnız enükleasyon';l='high';adv=['Bilirübin 1,6–1,9 mg/dL: enükleasyon.']}
+  else if(v.bili>=1.1){t='Sınırlı (limited) rezeksiyon';l='mid';adv=['Bilirübin 1,1–1,5 mg/dL: sınırlı (non-anatomik) rezeksiyon.']}
+  else{if(v.icg==null)return {miss:['ICG-R15'],title:'Bilirübin ≤1,0 mg/dL — ICG-R15 gerekli',level:'info',pill:'ICG-R15 girin'};
+   const i=v.icg;if(i<10){t='Triseksiyonektomi / hemihepatektomi (karaciğerin ~2/3\'üne kadar)';l='low'}else if(i<20){t='Sol hepatektomi veya sağ tarafta seksiyonektomi (~1/3)';l='low'}else if(i<30){t='Segmentektomi (~1/6)';l='mid'}else if(i<40){t='Sınırlı rezeksiyon';l='mid'}else{t='Yalnız enükleasyon';l='high'}
+   adv=[`ICG-R15 %${fx(i,1)}: ${t}.`]}
+  adv.push('Majör rezeksiyonda gelecekteki karaciğer remnantı (sirozda ≥%40) ve klinik anlamlı portal hipertansiyon ayrıca değerlendirilmelidir.');
+  return {title:t,level:l,pill:'İzin verilen rezeksiyon',advice:adv,lines:['ICG-R15: <%10 normal · %10–19 · %20–29 · %30–39 · ≥%40']}},
+ ref:'Makuuchi M ve ark. Semin Surg Oncol 1993;9:298–304. Imamura H ve ark. Arch Surg 2003;138:1198–206.'});
+
+add({id:'flr',cat:'surgery',grp:G,name:'Gelecekteki karaciğer remnantı (sFLR)',short:'Standardize FLR, TELV, KGR',tags:'flr gelecekteki karaciğer remnantı sflr telv kgr pve portal ven embolizasyonu hepatektomi',
+ desc:'BT volümetrisi ile standardize FLR (Vauthey TELV formülü) ve portal ven embolizasyonu sonrası kinetik büyüme hızı (KGR).',
+ inputs:[{k:'ht',l:'Boy',t:'num',u:'cm'},{k:'wt',l:'Ağırlık',t:'num',u:'kg'},{k:'flrv',l:'FLR hacmi (BT volümetri)',t:'num',u:'mL'},{k:'parenc',l:'Karaciğer parankimi',t:'sel',o:[[20,'Normal'],[30,'Kemoterapi sonrası / belirgin steatoz / kolestaz'],[40,'Siroz / ileri fibrozis']]},
+  sec('PVE / ALPPS sonrası (isteğe bağlı)'),{k:'sf0',l:'PVE öncesi sFLR',t:'num',u:'%',opt:1},{k:'wk',l:'PVE ile volümetri arası süre',t:'num',u:'hafta',opt:1}],
+ calc(v){const bsa=sqrt(v.ht*v.wt/3600);const telv=-794.41+1267.28*bsa;const sf=v.flrv/telv*100;const ok=sf>=v.parenc;
+  const tiles=[{label:'sFLR',value:'%'+fx(sf,1),level:ok?'low':'high',sub:`eşik ≥%${v.parenc}`},{label:'TELV',value:fx(telv,0),sub:'mL',level:'info'},{label:'VYA (Mosteller)',value:fx(bsa,2),sub:'m²',level:'info'}];
+  const adv=[];let warn='';
+  if(v.sf0!=null&&v.wk){const kgr=(sf-v.sf0)/v.wk;tiles.push({label:'KGR',value:fx(kgr,1)+'%/hf',level:kgr>=2?'low':'high',sub:kgr>=2?'≥2: yeterli':'<2: yetersiz'});if(kgr<2)warn='KGR <%2/hafta: sFLR yeterli olsa bile post-hepatektomi karaciğer yetmezliği riski yüksektir (Shindoh).'}
+  if(!ok)adv.push('sFLR yetersiz: portal ven embolizasyonu (± hepatik ven embolizasyonu / "liver venous deprivation") veya ALPPS, ya da daha sınırlı rezeksiyon düşünün.');
+  else adv.push('sFLR parankim durumuna göre yeterli; fonksiyonel değerlendirme (ICG, HIDA/ Tc-mebrofenin) ile destekleyin.');
+  return {score:'%'+fx(sf,1),unit:'sFLR',title:ok?'Yeterli remnant':'Yetersiz remnant',level:ok?'low':'high',pill:`Eşik ≥%${v.parenc}`,tiles,lines:['sFLR = FLR hacmi / TELV; TELV = −794,41 + 1267,28 × VYA (m²)','Eşikler: normal karaciğer ≥%20 · kemoterapi/steatoz ≥%30 · siroz ≥%40'],warn,advice:adv}},
+ ref:'Vauthey JN ve ark. Liver Transpl 2002;8:233–40. Shindoh J ve ark. J Am Coll Surg 2013;216:201–9. Abdalla EK ve ark. Arch Surg 2002;137:675–80.'});
+
+add({id:'hepres',cat:'surgery',grp:G,name:'Sirozda hepatektomi uygunluğu',short:'Portal HT · MELD · rezeksiyon genişliği',tags:'hepatektomi siroz rezeksiyon portal hipertansiyon csph hvpg citterio hcc',
+ desc:'Sirotik karaciğerde rezeksiyon öncesi üç temel risk faktörü (klinik anlamlı portal hipertansiyon, MELD ≥10, majör rezeksiyon) ve Child-Pugh ile karar desteği.',
+ inputs:[{k:'cp',l:'Child-Pugh sınıfı',t:'sel',o:[['A','A'],['B7','B7'],['B','B8–9'],['C','C']]},{k:'meld',l:'MELD',t:'num'},{k:'csph',l:'Klinik anlamlı portal hipertansiyon',t:'sel',h:'HVPG ≥10 mmHg veya vekil bulgular: LSM ≥25 kPa, özofagus/gastrik varis, trombosit <100.000 + splenomegali, portosistemik kollateral',o:[[0,'Yok'],[1,'Var']]},{k:'ext',l:'Planlanan rezeksiyon',t:'sel',o:[['min','Minör (≤2 segment)'],['maj','Majör (≥3 segment)']]},{k:'appr',l:'Yaklaşım',t:'sel',o:[['lap','Laparoskopik / robotik'],['open','Açık']]},f('bili',{opt:1})],
+ calc(v){if(v.cp==='C'||v.cp==='B')return {title:'Rezeksiyon önerilmez',level:'high',pill:'Nakil / lokorejyonel tedavi',advice:['Child-Pugh B8–C: hepatektomi genellikle kontrendike; nakil (uygunsa), ablasyon, TACE/TARE veya sistemik tedavi değerlendirin.']};
+  const rf=[v.csph?'portal hipertansiyon':null,v.meld>=10?'MELD ≥10':null,v.ext==='maj'?'majör rezeksiyon':null].filter(Boolean);const n=rf.length;
+  let t,l,adv=[];
+  if(v.csph&&v.ext==='maj'){t='Yüksek risk — majör rezeksiyon önerilmez';l='high';adv.push('Portal hipertansiyon + majör hepatektomi: postoperatif dekompansasyon ve mortalite riski yüksek; nakil veya ablasyon/TACE düşünün.')}
+  else if(n===0){t='Düşük risk — rezeksiyon uygun';l='low';adv.push('Portal hipertansiyonsuz, MELD <10, minör rezeksiyon: rezeksiyon için ideal aday.')}
+  else if(n===1){t='Orta risk — seçilmiş hastada rezeksiyon';l='mid';adv.push(`Tek risk faktörü (${rf[0]}): deneyimli merkezde, ${v.appr==='lap'?'laparoskopik yaklaşımla':'tercihen laparoskopik yaklaşımla'} rezeksiyon düşünülebilir.`)}
+  else{t='Yüksek risk';l='high';adv.push(`${n} risk faktörü (${rf.join(', ')}): rezeksiyon yerine nakil, ablasyon veya lokorejyonel tedavi; multidisipliner karar.`)}
+  if(v.cp==='B7')adv.push('Child-Pugh B7: yalnızca minör, tercihen laparoskopik rezeksiyon seçilmiş hastalarda.');
+  if(v.bili!=null&&v.bili>1)adv.push('Bilirübin >1 mg/dL: Makuuchi kriterlerine göre izin verilen rezeksiyon genişliğini kontrol edin.');
+  adv.push('Majör rezeksiyonda sFLR ≥%40 ve ICG-R15 değerlendirmesi; laparoskopik yaklaşım sirozda komplikasyonları azaltır.');
+  return {score:n,unit:'/ 3 risk faktörü',title:t,level:l,pill:l==='low'?'Uygun':l==='mid'?'Seçilmiş hasta':'Önerilmez',lines:['Risk faktörleri: klinik anlamlı portal hipertansiyon, MELD ≥10 (>9), majör hepatektomi','Bu üç faktör postoperatif karaciğer dekompansasyonu ve 90 gün mortalite için bağımsız belirleyicilerdir.'],advice:adv}},
+ ref:'Citterio D ve ark. Hepatology 2016;63:1928–41. EASL HCC Klinik Uygulama Kılavuzu. J Hepatol 2018;69:182–236. Reig M ve ark. BCLC 2022.'});
+
+add({id:'phlf',cat:'surgery',grp:G,name:'Post-hepatektomi karaciğer yetmezliği (ISGLS)',short:'PHLF derece A/B/C',tags:'phlf isgls post hepatektomi karaciğer yetmezliği',
+ desc:'ISGLS tanımı: postoperatif 5. gün ve sonrasında artmış INR ve eş zamanlı hiperbilirübinemi (kurum normallerine göre); klinik yönetim gereksinimine göre derecelendirme.',
+ inputs:[{k:'def',l:'POD ≥5\'te INR ve bilirübin artışı (tanım kriteri)',t:'chk'},{k:'g',l:'Klinik yönetim',t:'sel',o:[['A','Yönetimde değişiklik gerekmedi (yalnız laboratuvar)'],['B','Rutin yönetimden sapma, invaziv olmayan tedavi (TDP, albümin, diüretik, NIV)'],['C','İnvaziv tedavi (vazopressör, entübasyon, hemodiyaliz, ekstrakorporeal destek, nakil)']]}],
+ calc(v){if(!v.def)return {title:'PHLF tanım kriteri karşılanmıyor',level:'low',pill:'PHLF yok',lines:['5. günden önceki geçici INR/bilirübin yükselmesi PHLF tanımına girmez.']};
+  const T={A:['PHLF derece A','low','Mortalite ~%0; izlem.'],B:['PHLF derece B','mid','Mortalite ~%12; TDP/albümin/diüretik, enfeksiyon taraması, beslenme desteği.'],C:['PHLF derece C','high','Mortalite ~%54; yoğun bakım, organ desteği, kurtarıcı nakil değerlendirmesi.']}[v.g];
+  return {score:v.g,unit:'ISGLS',title:T[0],level:T[1],advice:[T[2]],lines:['50-50 kriteri (POD5: PT <%50 ve bilirübin >50 µmol/L) erken prognostik belirteçtir.']}},
+ ref:'Rahbari NN ve ark. Surgery 2011;149:713–24.'});
+
+/* ---------------- Genel cerrahi risk ekleri ---------------- */
+add({id:'sort',cat:'surgery',grp:'Mortalite / morbidite',name:'SORT (Surgical Outcome Risk Tool)',short:'30 gün mortalite',tags:'sort surgical outcome risk tool mortalite ncepod',
+ desc:'Kardiyak dışı cerrahide 6 preoperatif değişken ile 30 günlük mortalite tahmini.',
+ inputs:[{k:'ag',l:'Yaş',t:'sel',o:[[0,'<65'],[0.777,'65–79'],[1.591,'≥80']]},{k:'asa',l:'ASA',t:'sel',o:[[0,'I–II'],[1.411,'III'],[2.388,'IV'],[4.081,'V']]},{k:'urg',l:'Aciliyet (NCEPOD)',t:'sel',o:[[0,'Elektif'],[1.236,'Expedited (günler içinde)'],[1.657,'Acil (saatler içinde)'],[2.452,'Hemen (dakikalar içinde)']]},{k:'hr',l:'Yüksek riskli branş (gastrointestinal, torasik, vasküler)',t:'chk'},{k:'sev',l:'Cerrahi ciddiyeti',t:'sel',o:[[0,'Minör / orta / majör'],[0.381,'Xmajör veya kompleks']]},{k:'ca',l:'Kanser (son 5 yılda aktif)',t:'chk'}],
+ calc(v){const x=-7.366+v.ag+v.asa+v.urg+(v.hr?0.712:0)+v.sev+(v.ca?0.667:0);const p=logistic(x);const lvl=p<0.01?'low':p<0.05?'mid':'high';
+  return {score:pct(p,1),unit:'30 gün mortalite',title:p>=0.05?'Yüksek riskli cerrahi hasta (≥%5)':p>=0.01?'Orta risk':'Düşük risk',level:lvl,lines:['Bazı kohortlarda (Yeni Zelanda) riski olduğundan düşük tahmin ettiği bildirilmiştir; klinik değerlendirme ile birlikte kullanın.'],advice:p>=0.05?['≥%5: kıdemli cerrah ve anestezist, postoperatif yoğun bakım/ara yoğun bakım planı.']:[]}},
+ ref:'Protopapa KL ve ark. Br J Surg 2014;101:1774–83.'});
+
+add({id:'dasi',cat:'surgery',grp:'Kardiyak',name:'Duke Aktivite Durum İndeksi (DASI)',short:'Fonksiyonel kapasite (MET)',tags:'dasi duke aktivite fonksiyonel kapasite met',
+ desc:'Fonksiyonel kapasitenin anketle değerlendirilmesi; preoperatif kardiyak risk değerlendirmesinde kullanılır.',
+ inputs:[['a',2.75,'Kendi bakımını yapabilir (yemek, giyinme, banyo, tuvalet)'],['b',1.75,'Ev içinde yürüyebilir'],['c',2.75,'Düz zeminde 1–2 blok (100–200 m) yürüyebilir'],['d',5.50,'Bir kat merdiven veya yokuş çıkabilir'],['e',8.00,'Kısa mesafe koşabilir'],['f',2.70,'Hafif ev işi (toz alma, bulaşık)'],['g',3.50,'Orta ev işi (elektrik süpürgesi, market poşeti taşıma)'],['h',8.00,'Ağır ev işi (yer silme, mobilya taşıma)'],['i',4.50,'Bahçe işi (yaprak toplama, çim biçme)'],['j',5.25,'Cinsel ilişki'],['k',6.00,'Orta düzey rekreasyon (golf, bowling, dans, çiftler tenisi)'],['l',7.50,'Yorucu spor (yüzme, tekler tenisi, futbol, basketbol)']].map(x=>({k:x[0],l:x[2],t:'chk',p:x[1]})),
+ calc(v){const W={a:2.75,b:1.75,c:2.75,d:5.5,e:8,f:2.7,g:3.5,h:8,i:4.5,j:5.25,k:6,l:7.5};let s=0;for(const k in W)if(v[k])s+=W[k];const vo2=0.43*s+9.6,met=vo2/3.5;const lvl=s>34?'low':met>=4?'mid':'high';
+  return {score:fx(s,2),unit:'/ 58,2',title:`Tahmini ${fx(met,1)} MET (VO₂ ${fx(vo2,1)} mL/kg/dk)`,level:lvl,pill:s>34?'İyi fonksiyonel kapasite':met>=4?'Sınırda':'Düşük fonksiyonel kapasite (<4 MET)',
+   lines:['DASI ≤34: 30 gün ölüm/Mİ riski artışı ile ilişkili (METS çalışması).'],advice:s<=34?['Yüksek riskli cerrahide NT-proBNP ve gerekirse ileri kardiyak değerlendirme; prehabilitasyon.']:[]}},
+ ref:'Hlatky MA ve ark. Am J Cardiol 1989;64:651–4. Wijeysundera DN ve ark. Br J Anaesth 2020;124:261–70.'});
+
+add({id:'sapgar',cat:'surgery',grp:'Postoperatif',name:'Cerrahi Apgar Skoru',short:'İntraoperatif risk',tags:'cerrahi apgar surgical apgar kan kaybı',
+ desc:'Ameliyat sonunda kan kaybı, en düşük ortalama arter basıncı ve en düşük nabız ile majör komplikasyon/ölüm riski.',
+ inputs:[{k:'ebl',l:'Tahmini kan kaybı',t:'sel',o:[[3,'≤100 mL'],[2,'101–600 mL'],[1,'601–1000 mL'],[0,'>1000 mL']]},{k:'map',l:'En düşük ortalama arter basıncı',t:'sel',o:[[3,'≥70 mmHg'],[2,'55–69'],[1,'40–54'],[0,'<40']]},{k:'hr',l:'En düşük nabız',t:'sel',o:[[4,'≤55'],[3,'56–65'],[2,'66–75'],[1,'76–85'],[0,'>85']]}],
+ calc(v){const s=v.ebl+v.map+v.hr;const lvl=s>=9?'low':s>=5?'mid':'high';return {score:s,unit:'/ 10',title:{low:'Düşük risk (majör komplikasyon ~%4)',mid:'Orta risk',high:'Yüksek risk (majör komplikasyon ~%56)'}[lvl],level:lvl,bar:{min:0,max:10,val:s,bands:[[4.5,'high'],[8.5,'mid'],[10,'low']]},advice:s<=4?['Postoperatif yoğun bakım/ara yoğun bakım izlemi düşünün.']:[]}},
+ ref:'Gawande AA ve ark. J Am Coll Surg 2007;204:201–8. Regenbogen SE ve ark. Arch Surg 2009;144:30–6.'});
 
 })();
 
